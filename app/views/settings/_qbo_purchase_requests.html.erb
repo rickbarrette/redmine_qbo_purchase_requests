@@ -1,0 +1,7 @@
+<% values = RedmineQboPurchaseRequests::Settings::DEFAULTS.merge((settings || {}).to_h.stringify_keys) %>
+<p>
+  <%= label_tag 'settings[require_approval]', l(:field_require_approval) %>
+  <%= hidden_field_tag 'settings[require_approval]', '0', id: nil %>
+  <%= check_box_tag 'settings[require_approval]', '1', values['require_approval'].to_s == '1' %>
+  <em class="info"><%= l(:text_require_approval_info) %></em>
+</p>

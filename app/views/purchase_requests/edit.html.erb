@@ -1,0 +1,16 @@
+<%= render 'assets' %>
+<% pr = @purchase_request %>
+
+<h2><%= link_to l(:label_purchase_request_plural), purchase_requests_path %> &#187;
+  <%= link_to "##{pr.id}", purchase_request_path(pr) %> &#187; <%= l(:button_edit) %></h2>
+
+<%= labelled_form_for pr, url: purchase_request_path(pr), method: :patch do |f| %>
+  <%= error_messages_for pr %>
+  <div class="box tabular">
+    <p><%= f.text_field :description, required: true, size: 60, maxlength: 255,
+             label: l(:label_purchase_request_description) %></p>
+    <p><%= f.select :vendor_id, vendor_options(@vendors, pr.vendor_id), { include_blank: l(:label_purchase_request_no_vendor),
+             label: l(:label_purchase_request_vendor) } %></p>
+  </div>
+  <%= submit_tag l(:button_save) %>
+<% end %>

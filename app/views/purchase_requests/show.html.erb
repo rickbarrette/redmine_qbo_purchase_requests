@@ -1,0 +1,77 @@
+<%= render 'assets' %>
+<% pr = @purchase_request %>
+
+<div class="contextual">
+  <% if can_manage_purchase_requests? %>
+    <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_request_path(pr), class: 'icon icon-edit' %>
+  <% end %>
+  <% if can_deny?(pr) %>
+    <%= link_to sprite_icon('close', l(:button_purchase_request_deny)), deny_purchase_request_path(pr), method: :post,
+          data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-close' %>
+  <% end %>
+  <% if can_cancel?(pr) %>
+    <%= link_to sprite_icon('cancel', l(:button_purchase_request_cancel)), cancel_purchase_request_path(pr), method: :post,
+          data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-cancel' %>
+  <% end %>
+</div>
+
+<h2><%= link_to l(:label_purchase_request_plural), purchase_requests_path %> &#187; #<%= pr.id %></h2>
+
+<div class="box purchase-request-details">
+  <h3><%= pr.description %> <%= purchase_request_status_tag(pr) %></h3>
+  <table class="attributes">
+    <tr><th><%= l(:label_purchase_request_qty) %></th><td><%= format_quantity(pr.quantity) %></td></tr>
+    <% if pr.item %>
+      <tr><th><%= l(:label_purchase_request_item) %></th><td><%= [pr.item.name, pr.item.sku.presence].compact.join(' · ') %></td></tr>
+    <% end %>
+    <tr><th><%= l(:label_purchase_request_vendor) %></th><td><%= pr.vendor&.name || l(:label_purchase_request_no_vendor) %></td></tr>
+    <tr><th><%= l(:label_purchase_request_requested_by) %></th><td><%= pr.author.name %>, <%= format_time(pr.created_at) %></td></tr>
+    <% if pr.approved_by %>
+      <tr><th><%= l(:label_purchase_request_approved_by) %></th><td><%= pr.approved_by.name %>, <%= format_time(pr.approved_at) %></td></tr>
+    <% end %>
+    <% if pr.ordered_by %>
+      <tr><th><%= l(:label_purchase_request_ordered_by) %></th><td><%= pr.ordered_by.name %>, <%= format_time(pr.ordered_at) %></td></tr>
+      <tr><th><%= l(:label_purchase_request_ordered_from) %></th><td><%= pr.ordered_from&.name || '-' %></td></tr>
+    <% end %>
+    <% if pr.received_by %>
+      <tr><th><%= l(:label_purchase_request_received_by) %></th><td><%= pr.received_by.name %>, <%= format_time(pr.received_at) %></td></tr>
+    <% end %>
+    <% if pr.closed_by %>
+      <tr><th><%= l(:label_purchase_request_closed_by) %></th><td><%= pr.closed_by.name %>, <%= format_time(pr.closed_at) %></td></tr>
+    <% end %>
+  </table>
+
+  <% if can_manage_purchase_requests? && (pr.orderable? || pr.status == 'ordered') %>
+    <%= form_tag(pr.orderable? ? order_purchase_requests_path : receive_purchase_requests_path, class: 'purchase-request-actions') do %>
+      <%= hidden_field_tag 'ids[]', pr.id, id: nil %>
+      <%= hidden_field_tag :back_url, purchase_request_path(pr), id: nil %>
+      <% if pr.orderable? %>
+        <%= label_tag nil, l(:label_purchase_request_ordered_from) %>
+        <%= select_tag :vendor_id, vendor_options(Vendor.active.sorted, pr.vendor_id), id: nil,
+              include_blank: l(:label_purchase_request_no_vendor) %>
+        <%= submit_tag l(:button_purchase_request_order) %>
+      <% else %>
+        <%= submit_tag l(:button_purchase_request_receive) %>
+      <% end %>
+    <% end %>
+  <% elsif pr.status == 'requested' && can_approve_purchase_requests? %>
+    <%= form_tag(approve_purchase_requests_path, class: 'purchase-request-actions') do %>
+      <%= hidden_field_tag 'ids[]', pr.id, id: nil %>
+      <%= hidden_field_tag :back_url, purchase_request_path(pr), id: nil %>
+      <%= submit_tag l(:button_purchase_request_approve) %>
+    <% end %>
+  <% end %>
+</div>
+
+<h3><%= l(:label_purchase_request_asks) %></h3>
+<table class="list purchase-request-additions">
+  <tbody>
+    <% @additions.each do |addition| %>
+      <tr class="<%= cycle('odd', 'even') %>">
+        <td><%= addition.user&.name %></td>
+        <td class="qty"><%= format_quantity(addition.quantity) %></td>
+        <td><%= format_time(addition.created_at) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

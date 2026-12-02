@@ -1,0 +1,49 @@
+<%= render 'assets' %>
+
+<div class="contextual">
+  <% if RedmineQboPurchaseRequests.allowed?(:add_purchase_requests) %>
+    <%= link_to sprite_icon('add', l(:label_purchase_request_new)), new_purchase_request_path, class: 'icon icon-add' %>
+  <% end %>
+</div>
+
+<h2><%= l(:label_purchase_request_plural) %></h2>
+
+<div class="tabs">
+  <ul>
+    <% { 'open' => :label_purchase_request_open, 'ordered' => :label_purchase_request_on_order,
+         'closed' => :label_purchase_request_history }.each do |view, label| %>
+      <li>
+        <%= link_to purchase_requests_path(view: view), class: ('selected' if @view == view) do %>
+          <%= l(label) %><% if @counts[view] %> <span class="badge badge-count count"><%= @counts[view] %></span><% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<% case @view %>
+<% when 'open' %>
+  <% if @awaiting.any? %>
+    <%= render 'awaiting_approval', requests: @awaiting %>
+  <% end %>
+  <% if @groups.empty? && @awaiting.empty? %>
+    <p class="nodata"><%= l(:text_purchase_request_none_open) %></p>
+  <% end %>
+  <% @groups.each do |vendor, requests| %>
+    <%= render 'vendor_group', vendor: vendor, requests: requests, mode: 'open' %>
+  <% end %>
+<% when 'ordered' %>
+  <% if @groups.empty? %>
+    <p class="nodata"><%= l(:text_purchase_request_none_ordered) %></p>
+  <% end %>
+  <% @groups.each do |vendor, requests| %>
+    <%= render 'vendor_group', vendor: vendor, requests: requests, mode: 'ordered' %>
+  <% end %>
+<% else %>
+  <% if @requests.empty? %>
+    <p class="nodata"><%= l(:text_purchase_request_none_closed) %></p>
+  <% else %>
+    <%= render 'requests_table', requests: @requests, mode: 'closed', checkable: false %>
+    <span class="pagination"><%= pagination_links_full @request_pages, @request_count %></span>
+  <% end %>
+<% end %>

@@ -1,0 +1,29 @@
+<%# One thing to request. item_id is set when a product/service is picked from the suggestions, request_id when an
+    open request is picked (the quantity is added to it). %>
+<tr class="line-item purchase-request-row">
+  <%= hidden_field_tag "rows[#{index}][_destroy]", '0', id: nil %>
+  <%= hidden_field_tag "rows[#{index}][item_id]", '', id: nil, class: 'item-id-field' %>
+  <%= hidden_field_tag "rows[#{index}][request_id]", '', id: nil, class: 'request-id-field' %>
+
+  <td class="line-item-number"></td>
+
+  <td class="line-item-description-cell" data-label="<%= l(:label_purchase_request_description) %>">
+    <%= text_field_tag "rows[#{index}][description]", '', id: nil, class: 'line-item-description',
+          placeholder: l(:label_purchase_request_description), autocomplete: 'off', maxlength: 255,
+          data: { autocomplete_url: autocomplete_purchase_requests_path } %>
+  </td>
+
+  <td class="line-item-qty" data-label="<%= l(:label_purchase_request_qty) %>">
+    <%= number_field_tag "rows[#{index}][quantity]", 1, id: nil, class: 'qty-field', step: 'any', min: 0 %>
+  </td>
+
+  <td class="purchase-request-vendor-cell" data-label="<%= l(:label_purchase_request_vendor) %>">
+    <%= select_tag "rows[#{index}][vendor_id]", vendor_options(@vendors, nil), id: nil, class: 'vendor-field',
+          include_blank: l(:label_purchase_request_any_vendor) %>
+  </td>
+
+  <td class="actions">
+    <button type="button" class="line-item-remove-button" title="<%= l(:label_purchase_request_remove) %>"
+            aria-label="<%= l(:label_purchase_request_remove) %>" data-nested-form-remove><%= sprite_icon('del') %></button>
+  </td>
+</tr>

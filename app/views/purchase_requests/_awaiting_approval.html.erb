@@ -1,0 +1,10 @@
+<% checkable = can_approve_purchase_requests? %>
+<div class="box purchase-request-group purchase-request-awaiting">
+  <h3><%= l(:label_purchase_request_awaiting_approval) %> <span class="badge badge-count count"><%= requests.size %></span></h3>
+  <%= form_tag approve_purchase_requests_path do %>
+    <%= render 'requests_table', requests: requests, mode: 'open', checkable: checkable %>
+    <% if checkable %>
+      <p class="purchase-request-actions"><%= submit_tag l(:button_purchase_request_approve) %></p>
+    <% end %>
+  <% end %>
+</div>

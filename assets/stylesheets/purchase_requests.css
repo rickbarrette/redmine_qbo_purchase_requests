@@ -1,0 +1,62 @@
+/* The request form is redmine_qbo_lineitems' line item sheet; these are the parts it doesn't have */
+.purchase-request-sheet td.purchase-request-vendor-cell select,
+.purchase-request-sheet td.purchase-request-vendor-cell {
+  width: 30%;
+}
+
+.purchase-request-sheet td.purchase-request-vendor-cell select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.purchase-request-info {
+  color: #666;
+}
+
+.purchase-request-group h3 .count,
+.tabs .count {
+  margin-left: 4px;
+}
+
+.purchase-request-actions {
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+table.purchase-requests td.description {
+  text-align: left;
+}
+
+table.purchase-requests td.qty,
+table.purchase-request-additions td.qty {
+  text-align: right;
+  width: 5em;
+}
+
+.purchase-request-status {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.8em;
+  font-weight: normal;
+  background: #e8eaee;
+  color: #333;
+  vertical-align: middle;
+}
+.purchase-request-status.status-ordered { background: #dbeafe; color: #1e40af; }
+.purchase-request-status.status-received { background: #dcfce7; color: #166534; }
+.purchase-request-status.status-approved { background: #fef3c7; color: #92400e; }
+.purchase-request-status.status-denied,
+.purchase-request-status.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+/* Phones: the vendor takes the price and total's place on each card */
+@media screen and (max-width: 699px) {
+  .purchase-request-sheet .line-items-editor td.purchase-request-vendor-cell {
+    grid-column: 3 / 6;
+    grid-row: 2;
+    width: auto;
+  }
+}

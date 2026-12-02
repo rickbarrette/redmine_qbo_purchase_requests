@@ -1,0 +1,49 @@
+<%# mode: open, ordered or closed. checkable: a checkbox per request for the group's button (all checked). %>
+<div class="autoscroll">
+<table class="list purchase-requests">
+  <thead>
+    <tr>
+      <% if checkable %>
+        <th class="checkbox"><%= check_box_tag nil, '1', true, class: 'purchase-request-toggle-all', title: l(:button_check_all) %></th>
+      <% end %>
+      <th class="description"><%= l(:label_purchase_request_description) %></th>
+      <th class="qty"><%= l(:label_purchase_request_qty) %></th>
+      <th><%= l(:label_purchase_request_requested_by) %></th>
+      <% case mode %>
+      <% when 'open' %>
+        <th><%= l(:label_purchase_request_requested_on) %></th>
+      <% when 'ordered' %>
+        <th><%= l(:label_purchase_request_ordered_by) %></th>
+        <th><%= l(:label_purchase_request_ordered_on) %></th>
+      <% else %>
+        <th><%= l(:label_purchase_request_vendor) %></th>
+        <th><%= l(:field_status) %></th>
+        <th><%= l(:field_updated_on) %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% requests.each do |request| %>
+      <tr class="<%= cycle('odd', 'even') %> purchase-request status-<%= request.status %>">
+        <% if checkable %>
+          <td class="checkbox"><%= check_box_tag 'ids[]', request.id, true, id: nil %></td>
+        <% end %>
+        <td class="description"><%= link_to request.description, purchase_request_path(request) %></td>
+        <td class="qty"><%= format_quantity(request.quantity) %></td>
+        <td class="requested-by"><%= purchase_request_requesters(request) %></td>
+        <% case mode %>
+        <% when 'open' %>
+          <td><%= format_date(request.created_at) %></td>
+        <% when 'ordered' %>
+          <td><%= request.ordered_by&.name %></td>
+          <td><%= format_date(request.ordered_at) %></td>
+        <% else %>
+          <td><%= (request.ordered_from || request.vendor)&.name %></td>
+          <td><%= purchase_request_status_tag(request) %></td>
+          <td><%= format_date(request.received_at || request.closed_at || request.updated_at) %></td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+</div>

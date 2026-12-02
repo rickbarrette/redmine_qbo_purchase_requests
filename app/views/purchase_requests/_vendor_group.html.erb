@@ -1,0 +1,23 @@
+<%# mode: open (ready to order) or ordered (on order) %>
+<% checkable = can_manage_purchase_requests? %>
+<div class="box purchase-request-group">
+  <h3>
+    <%= vendor ? vendor.name : l(:label_purchase_request_no_vendor) %>
+    <span class="badge badge-count count"><%= requests.size %></span>
+  </h3>
+  <%= form_tag(mode == 'open' ? order_purchase_requests_path : receive_purchase_requests_path) do %>
+    <%= render 'requests_table', requests: requests, mode: mode, checkable: checkable %>
+    <% if checkable %>
+      <p class="purchase-request-actions">
+        <% if mode == 'open' %>
+          <%= label_tag nil, l(:label_purchase_request_ordered_from) %>
+          <%= select_tag :vendor_id, vendor_options(@vendors, vendor&.id), id: nil,
+                include_blank: l(:label_purchase_request_each_vendor) %>
+          <%= submit_tag l(:button_purchase_request_order) %>
+        <% else %>
+          <%= submit_tag l(:button_purchase_request_receive) %>
+        <% end %>
+      </p>
+    <% end %>
+  <% end %>
+</div>

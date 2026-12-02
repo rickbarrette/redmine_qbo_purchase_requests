@@ -1,0 +1,42 @@
+<%= render 'assets' %>
+
+<h2><%= link_to l(:label_purchase_request_plural), purchase_requests_path %> &#187; <%= l(:label_purchase_request_new) %></h2>
+
+<p class="purchase-request-info"><%= l(:text_purchase_request_form_info) %></p>
+
+<%= form_tag purchase_requests_path, id: 'purchase-request-form' do %>
+  <%# redmine_qbo_lineitems' line item rows: its scripts add rows, remove them and suggest as you type %>
+  <div class="box line-items-sheet purchase-request-sheet" data-nested-form data-wrapper-selector=".line-item">
+    <div class="line-items-wrap">
+      <table class="line-items-table line-items-editor">
+        <thead>
+          <tr>
+            <th class="line-item-number">#</th>
+            <th class="line-item-description-cell"><%= l(:label_purchase_request_description) %></th>
+            <th class="line-item-qty"><%= l(:label_purchase_request_qty) %></th>
+            <th class="purchase-request-vendor-cell"><%= l(:label_purchase_request_vendor) %></th>
+            <th class="actions"></th>
+          </tr>
+        </thead>
+        <tbody data-nested-form-container>
+          <%= render 'row_fields', index: 0 %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="line-items-bottom">
+      <template data-nested-form-template>
+        <%= render 'row_fields', index: 'NEW_RECORD' %>
+      </template>
+      <p class="line-items-buttons">
+        <button type="button" class="line-items-button" data-nested-form-add><%= l(:button_add) %></button>
+      </p>
+    </div>
+  </div>
+
+  <% if @vendors.empty? %>
+    <p class="nodata"><%= l(:text_purchase_request_no_vendors) %></p>
+  <% end %>
+
+  <%= submit_tag l(:button_purchase_request_submit) %>
+<% end %>
