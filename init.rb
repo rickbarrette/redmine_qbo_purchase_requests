@@ -15,7 +15,7 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   author 'Rick Barrette'
   description 'One shop-wide list of things to buy: techs request parts and supplies, repeat requests add to the ' \
               'open one, and whoever orders works through the list grouped by QuickBooks vendor'
-  version '2026.12.0'
+  version '2026.12.1'
   url 'https://github.com/rickbarrette/redmine_qbo_purchase_requests'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'
