@@ -17,7 +17,11 @@ class VendorSyncService < SyncServiceBase
     Vendor
   end
 
-  # Inactive vendors are kept (requests may name them) but left out of the vendor lists
+  # Vendors made inactive in QuickBooks are removed (their requests keep no vendor)
+  def destroy_local?(remote)
+    !remote.active?
+  end
+
   map_attribute :active, :active?
   map_attribute :name, :display_name
 

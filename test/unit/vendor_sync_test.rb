@@ -21,14 +21,16 @@ class VendorSyncTest < ActiveSupport::TestCase
     end
   end
 
-  def test_vendors_are_saved_and_inactive_ones_kept
+  def test_vendors_are_saved_and_inactive_ones_removed
     service = VendorSyncService.new
     service.send(:persist, remote_vendor(9801, 'Main Street Auto Parts'))
-    service.send(:persist, remote_vendor(9802, 'Old Supplier', active: false))
-
+    service.send(:persist, remote_vendor(9802, 'Old Supplier'))
+    request, = submit(vendor_id: 9802)
     assert_equal 'Main Street Auto Parts', Vendor.find(9801).name
-    assert_not Vendor.find(9802).active
-    assert_equal [9801], Vendor.active.where(id: 9800..9899).pluck(:id)
+
+    service.send(:persist, remote_vendor(9802, 'Old Supplier', active: false))
+    assert_equal [9801], Vendor.where(id: 9800..9899).pluck(:id)
+    assert_nil request.reload.vendor_id
   end
 
   def test_vendors_join_redmine_qbos_syncs
