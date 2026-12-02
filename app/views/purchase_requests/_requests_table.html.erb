@@ -38,7 +38,7 @@
           <td><%= request.ordered_by&.name %></td>
           <td><%= format_date(request.ordered_at) %></td>
         <% else %>
-          <td><%= (request.ordered_from || request.vendor)&.name %></td>
+          <td><%= request.bought_from&.name %></td>
           <td><%= purchase_request_status_tag(request) %></td>
           <td><%= format_date(request.received_at || request.closed_at || request.updated_at) %></td>
         <% end %>

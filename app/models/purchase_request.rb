@@ -102,6 +102,15 @@ class PurchaseRequest < ActiveRecord::Base
     CLOSED.include?(status)
   end
 
+  def ordered_or_received?
+    %w[ordered received].include?(status)
+  end
+
+  # Where it was bought: where it was ordered from, or its vendor when that wasn't picked
+  def bought_from
+    ordered_from || vendor
+  end
+
   def orderable?
     status == 'approved' || (status == 'requested' && !RedmineQboPurchaseRequests.approval_required?)
   end

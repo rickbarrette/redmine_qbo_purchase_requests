@@ -38,8 +38,9 @@ class PurchaseRequestsController < ApplicationController
       @awaiting = @approval_required ? scope.awaiting_approval.to_a : []
       @groups = group_by_vendor(scope.to_order.to_a, &:vendor)
     when 'ordered'
-      scope = PurchaseRequest.ordered.includes(:ordered_from, :ordered_by, additions: :user).order(:ordered_at, :id)
-      @groups = group_by_vendor(scope.to_a, &:ordered_from)
+      scope = PurchaseRequest.ordered.includes(:vendor, :ordered_from, :ordered_by, additions: :user)
+                             .order(:ordered_at, :id)
+      @groups = group_by_vendor(scope.to_a, &:bought_from)
     else
       scope = PurchaseRequest.closed.includes(:vendor, :ordered_from, additions: :user)
                              .order(updated_at: :desc, id: :desc)
@@ -76,16 +77,21 @@ class PurchaseRequestsController < ApplicationController
   end
 
   def edit
-    @vendors = vendors_with(@purchase_request.vendor)
+    @vendors = vendors_with(@purchase_request.bought_from)
   end
 
+  # Once it's ordered, the vendor picked is where it was ordered from
   def update
-    @purchase_request.assign_attributes(params.require(:purchase_request).permit(:description, :vendor_id))
+    attributes = params.require(:purchase_request).permit(:description, :vendor_id)
+    @purchase_request.assign_attributes(attributes)
+    if @purchase_request.ordered_or_received? && attributes.key?(:vendor_id)
+      @purchase_request.ordered_from_id = @purchase_request.vendor_id
+    end
     if @purchase_request.save
       flash[:notice] = l(:notice_successful_update)
       redirect_to purchase_request_path(@purchase_request)
     else
-      @vendors = vendors_with(@purchase_request.vendor)
+      @vendors = vendors_with(@purchase_request.bought_from)
       render :edit, status: :unprocessable_entity
     end
   end

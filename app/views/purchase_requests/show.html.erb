@@ -31,7 +31,7 @@
     <% end %>
     <% if pr.ordered_by %>
       <tr><th><%= l(:label_purchase_request_ordered_by) %></th><td><%= pr.ordered_by.name %>, <%= format_time(pr.ordered_at) %></td></tr>
-      <tr><th><%= l(:label_purchase_request_ordered_from) %></th><td><%= pr.ordered_from&.name || '-' %></td></tr>
+      <tr><th><%= l(:label_purchase_request_ordered_from) %></th><td><%= pr.bought_from&.name || '-' %></td></tr>
     <% end %>
     <% if pr.received_by %>
       <tr><th><%= l(:label_purchase_request_received_by) %></th><td><%= pr.received_by.name %>, <%= format_time(pr.received_at) %></td></tr>

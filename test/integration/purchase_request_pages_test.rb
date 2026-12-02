@@ -128,6 +128,28 @@ class PurchaseRequestPagesTest < Redmine::IntegrationTest
     assert_select 'table.purchase-requests td.description', text: 'Brake cleaner'
   end
 
+  def test_ordered_requests_group_by_the_vendor_set_afterwards
+    vendor = create_vendor
+    request, = submit
+    request.order!(User.find(2))
+    login(:view_purchase_requests, :manage_purchase_requests)
+
+    get "/purchase_requests/#{request.id}/edit"
+    assert_select 'label', text: /Ordered from/
+    patch "/purchase_requests/#{request.id}", params: { purchase_request: { description: 'Brake cleaner', vendor_id: vendor.id } }
+    request.reload
+    assert_equal [vendor.id, vendor.id], [request.vendor_id, request.ordered_from_id]
+
+    # Ordered without picking where from, with the vendor set afterwards
+    other, = submit(description: 'Shop towels')
+    other.order!(User.find(2))
+    other.update_column(:vendor_id, vendor.id)
+
+    get '/purchase_requests', params: { view: 'ordered' }
+    assert_select '.purchase-request-group', 1
+    assert_select '.purchase-request-group h3', text: /Main Street Auto Parts/
+  end
+
   def test_ordering_needs_manage_purchase_requests
     request, = submit
     login(:view_purchase_requests, :add_purchase_requests)

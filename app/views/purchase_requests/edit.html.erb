@@ -9,8 +9,10 @@
   <div class="box tabular">
     <p><%= f.text_field :description, required: true, size: 60, maxlength: 255,
              label: l(:label_purchase_request_description) %></p>
-    <p><%= f.select :vendor_id, vendor_options(@vendors, pr.vendor_id), { include_blank: l(:label_purchase_request_no_vendor),
-             label: l(:label_purchase_request_vendor) } %></p>
+    <%# Once it's ordered, this is where it was ordered from %>
+    <p><%= f.select :vendor_id, vendor_options(@vendors, pr.ordered_or_received? ? pr.bought_from&.id : pr.vendor_id),
+             { include_blank: l(:label_purchase_request_no_vendor),
+               label: l(pr.ordered_or_received? ? :label_purchase_request_ordered_from : :label_purchase_request_vendor) } %></p>
   </div>
   <%= submit_tag l(:button_save) %>
 <% end %>
