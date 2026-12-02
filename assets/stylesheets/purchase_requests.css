@@ -9,13 +9,35 @@
   box-sizing: border-box;
 }
 
+/* Colors are Redmine's Open Color variables, so redmine_dark_mode recolors them */
 .purchase-request-info {
-  color: #666;
+  color: var(--oc-gray-6, #666);
 }
 
-.purchase-request-group h3 .count,
-.tabs .count {
-  margin-left: 4px;
+/* How many: in the tabs and the group headings (Redmine's tabs are too short for its badges) */
+.purchase-request-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  min-width: 8px;
+  border-radius: 8px;
+  background: var(--oc-gray-2, #e9ecef);
+  color: var(--oc-gray-7, #495057);
+  font-size: 0.8em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: baseline;
+}
+
+.tabs a.selected .purchase-request-count {
+  background: var(--oc-blue-6, #228be6);
+  color: var(--oc-white, #fff);
+}
+
+h3 .purchase-request-count {
+  font-size: 0.75em;
+  vertical-align: middle;
 }
 
 .purchase-request-actions {
@@ -42,15 +64,15 @@ table.purchase-request-additions td.qty {
   border-radius: 10px;
   font-size: 0.8em;
   font-weight: normal;
-  background: #e8eaee;
-  color: #333;
+  background: var(--oc-gray-2, #e9ecef);
+  color: var(--oc-gray-8, #343a40);
   vertical-align: middle;
 }
-.purchase-request-status.status-ordered { background: #dbeafe; color: #1e40af; }
-.purchase-request-status.status-received { background: #dcfce7; color: #166534; }
-.purchase-request-status.status-approved { background: #fef3c7; color: #92400e; }
+.purchase-request-status.status-ordered { background: var(--oc-blue-1, #d0ebff); color: var(--oc-blue-9, #1864ab); }
+.purchase-request-status.status-received { background: var(--oc-green-1, #d3f9d8); color: var(--oc-green-9, #2b8a3e); }
+.purchase-request-status.status-approved { background: var(--oc-yellow-1, #fff3bf); color: var(--oc-yellow-9, #e67700); }
 .purchase-request-status.status-denied,
-.purchase-request-status.status-cancelled { background: #fee2e2; color: #991b1b; }
+.purchase-request-status.status-cancelled { background: var(--oc-red-1, #ffe3e3); color: var(--oc-red-9, #c92a2a); }
 
 /* Phones: the vendor takes the price and total's place on each card */
 @media screen and (max-width: 699px) {

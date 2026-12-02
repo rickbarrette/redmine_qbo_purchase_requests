@@ -3,7 +3,7 @@
 <div class="box purchase-request-group">
   <h3>
     <%= vendor ? vendor.name : l(:label_purchase_request_no_vendor) %>
-    <span class="badge badge-count count"><%= requests.size %></span>
+    <span class="purchase-request-count"><%= requests.size %></span>
   </h3>
   <%= form_tag(mode == 'open' ? order_purchase_requests_path : receive_purchase_requests_path) do %>
     <%= render 'requests_table', requests: requests, mode: mode, checkable: checkable %>

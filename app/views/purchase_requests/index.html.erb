@@ -14,7 +14,7 @@
          'closed' => :label_purchase_request_history }.each do |view, label| %>
       <li>
         <%= link_to purchase_requests_path(view: view), class: ('selected' if @view == view) do %>
-          <%= l(label) %><% if @counts[view] %> <span class="badge badge-count count"><%= @counts[view] %></span><% end %>
+          <%= l(label) %><% if @counts[view].to_i > 0 %><span class="purchase-request-count"><%= @counts[view] %></span><% end %>
         <% end %>
       </li>
     <% end %>
