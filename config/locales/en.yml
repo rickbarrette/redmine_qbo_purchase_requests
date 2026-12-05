@@ -9,6 +9,7 @@ en:
   label_purchase_request_awaiting_approval: "Awaiting approval"
   label_purchase_request_no_vendor: "No vendor"
   label_purchase_request_vendor: "Vendor"
+  label_purchase_request_vendor_plural: "Vendors"
   label_purchase_request_ordered_from: "Ordered from"
   label_purchase_request_ordered_by: "Ordered by"
   label_purchase_request_ordered_on: "Ordered"

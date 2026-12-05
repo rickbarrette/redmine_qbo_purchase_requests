@@ -38,4 +38,11 @@ class VendorSyncTest < ActiveSupport::TestCase
     assert_equal ['Vendor'], listener.qbo_additional_entities
     assert_equal [Vendor], listener.qbo_full_sync
   end
+
+  def test_vendors_get_a_row_in_redmine_qbos_sync_table
+    assert_includes QboSyncDispatcher.entities, Vendor
+    assert_equal Vendor, QboSyncDispatcher.entity('Vendor')
+    assert_equal 'Vendors', Vendor.qbo_sync_label
+    assert_nil Vendor.qbo_sync_options[:sync_path]
+  end
 end
