@@ -13,6 +13,7 @@ module RedmineQboPurchaseRequests
   def self.setup
     # Adds vendors to redmine_qbo's syncs and webhooks
     RedmineQboPurchaseRequests::Hooks::QboHookListener
+    RedmineQboPurchaseRequests::Hooks::DocsHookListener
   end
 
   # Whether requests need approving before they can be ordered

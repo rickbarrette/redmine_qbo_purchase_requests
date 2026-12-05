@@ -4,6 +4,10 @@ One shop-wide list of things to buy. Techs request the parts and supplies the sh
 
 This isn't inventory management, and it isn't for parts bought for a particular job: those go on the job as line items ([redmine_qbo_lineitems](https://github.com/rickbarrette/redmine_qbo_lineitems)).
 
+## Staff guide
+
+A how-to guide for shop staff is in [doc/](doc/). With a redmine_qbo newer than 2026.12.0, redmine_qbo's `{{qbo_doc_index}}` wiki macro lists its pages with redmine_qbo's own, and each opens in the project's wiki.
+
 ## Requirements
 
 * **Redmine:** 7.0+
