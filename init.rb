@@ -15,7 +15,7 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   author 'Rick Barrette'
   description 'One shop-wide list of things to buy: techs request parts and supplies, repeat requests add to the ' \
               'open one, and whoever orders works through the list grouped by QuickBooks vendor'
-  version '2026.12.4'
+  version '2026.12.5'
   url 'https://github.com/rickbarrette/redmine_qbo_purchase_requests'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'
@@ -24,7 +24,7 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   # line item rows and suggestions (2026.12.0 lets other plugins point them at their own search). Plugins load by
   # name, so both are registered by now.
   {
-    redmine_qbo: ['2026.12.1', 'https://github.com/rickbarrette/redmine_qbo'],
+    redmine_qbo: ['2026.12.2', 'https://github.com/rickbarrette/redmine_qbo'],
     redmine_qbo_lineitems: ['2026.12.0', 'https://github.com/rickbarrette/redmine_qbo_lineitems']
   }.each do |plugin, (version, url)|
     begin
