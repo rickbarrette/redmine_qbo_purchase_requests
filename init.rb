@@ -24,7 +24,7 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   # line item rows and suggestions (2026.12.0 lets other plugins point them at their own search). Plugins load by
   # name, so both are registered by now.
   {
-    redmine_qbo: ['2026.11.2', 'https://github.com/rickbarrette/redmine_qbo'],
+    redmine_qbo: ['2026.12.1', 'https://github.com/rickbarrette/redmine_qbo'],
     redmine_qbo_lineitems: ['2026.12.0', 'https://github.com/rickbarrette/redmine_qbo_lineitems']
   }.each do |plugin, (version, url)|
     begin
