@@ -138,12 +138,14 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     get '/purchase_labels'
     assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][target="_blank"]'
     assert_select 'tr.purchase-label input[name="ids[]"]', 3
+    assert_select 'select[name=columns] option', 6
+    assert_select 'select[name=columns] option[value="10"]', text: '10 across'
 
     get '/purchase_labels/sign', params: { ids: [] }
     assert_redirected_to '/purchase_labels'
     assert_equal 'No labels were checked.', flash[:warning]
 
-    %w[2 3 4].each do |columns|
+    %w[2 3 4 6 8 10].each do |columns|
       get '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', columns: columns, paper: 'a4' }
       assert_response :success
       assert_equal 'application/pdf', response.media_type
@@ -153,11 +155,14 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
   end
 
   def test_a_sign_runs_onto_more_pages
-    labels = Array.new(17) { |i| create_label(name: "Item #{i}") }
-    pdf = RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(l) { "https://redmine.example.com/pr/#{l.id}" },
-                                                          columns: 4, paper: 'letter').render
-    # 16 small tiles fit on a Letter page
-    assert_equal 2, pdf.scan(%r{/Type\s*/Page\b}).size
+    labels = Array.new(60) { |i| create_label(name: "Item #{i}") }
+    pages = lambda do |columns|
+      RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(l) { "https://redmine.example.com/pr/#{l.id}" },
+                                                      columns: columns, paper: 'letter').render.scan(%r{/Type\s*/Page\b}).size
+    end
+    assert_operator pages.call(4), :>, 1
+    # Ten across fits them all on one page
+    assert_equal 1, pages.call(10)
   end
 
   def test_importing_labels_from_a_csv_file

@@ -51,8 +51,8 @@
         <%= text_field_tag 'title', '', id: nil, maxlength: 60, size: 30 %>
       </label>
       <label><%= l(:label_purchase_label_sign_size) %>
-        <%= select_tag 'columns', options_for_select([[l(:label_purchase_label_sign_large), 2],
-              [l(:label_purchase_label_sign_medium), 3], [l(:label_purchase_label_sign_small), 4]], 3), id: nil %>
+        <%= select_tag 'columns', options_for_select(RedmineQboPurchaseRequests::SignPdf::COLUMNS.map { |n|
+              [l(:label_purchase_label_sign_across, count: n), n] }, 3), id: nil %>
       </label>
       <label><%= l(:label_purchase_label_sign_paper) %>
         <%= select_tag 'paper', options_for_select([[l(:label_purchase_label_sign_letter), 'letter'],
