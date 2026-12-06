@@ -162,15 +162,14 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     get '/purchase_labels'
     assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][target="_blank"]'
     assert_select 'tr.purchase-label input[name="ids[]"]', 3
-    assert_select 'select[name=columns] option', 6
-    assert_select 'select[name=columns] option[value="10"]', text: '10 across'
+    assert_select 'select[name=paper] option', 2
 
     get '/purchase_labels/sign', params: { ids: [] }
     assert_redirected_to '/purchase_labels'
     assert_equal 'No labels were checked.', flash[:warning]
 
-    %w[2 3 4 6 8 10].each do |columns|
-      get '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', columns: columns, paper: 'a4' }
+    %w[letter a4].each do |paper|
+      get '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', paper: paper }
       assert_response :success
       assert_equal 'application/pdf', response.media_type
       assert response.body.start_with?('%PDF')
@@ -179,14 +178,17 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
   end
 
   def test_a_sign_runs_onto_more_pages
-    labels = Array.new(60) { |i| create_label(name: "Item #{i}") }
-    pages = lambda do |columns|
-      RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(l) { "https://redmine.example.com/pr/#{l.id}" },
-                                                      columns: columns, paper: 'letter').render.scan(%r{/Type\s*/Page\b}).size
+    labels = Array.new(25) { |i| create_label(name: "Item #{i}") }
+    pages = lambda do |count, height = 1|
+      RedmineQboPurchaseRequests::SignPdf.new(labels.first(count), url: ->(l) { "https://redmine.example.com/pr/#{l.id}" },
+                                                                   title: 'Paint booth', label_height_in: height)
+                                         .render.scan(%r{/Type\s*/Page\b}).size
     end
-    assert_operator pages.call(4), :>, 1
-    # Ten across fits them all on one page
-    assert_equal 1, pages.call(10)
+    # 1in labels: 3 across, 8 down
+    assert_equal 1, pages.call(24)
+    assert_equal 2, pages.call(25)
+    # Taller labels, fewer to a page
+    assert_equal 2, pages.call(24, 1.5)
   end
 
   def test_importing_labels_from_a_csv_file

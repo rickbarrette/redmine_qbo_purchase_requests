@@ -122,7 +122,7 @@ class PurchaseLabelsController < ApplicationController
     end
 
     pdf = RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(label) { scan_url(label) }, title: params[:title],
-                                                          columns: params[:columns], paper: params[:paper]).render
+                                                          paper: params[:paper]).render
     filename = "#{params[:title].to_s.parameterize.presence || 'shelf-labels'}.pdf"
     send_data pdf, type: 'application/pdf', filename: filename, disposition: 'inline'
   end

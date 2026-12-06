@@ -11,40 +11,34 @@
 require 'rqrcode'
 
 module RedmineQboPurchaseRequests
-  # A sign of shelf labels: a PDF page (or more) with a grid of tiles, each the label's QR code, name and part number,
-  # e.g. one sign on the wall for a cabinet's supplies. Scanning a code requests that item, like a shelf label does.
-  # The codes are drawn as boxes, so they print sharp at any size.
+  # A sign of shelf labels: a PDF page (or more) of boxes the size of a shelf label (2.4in wide, as tall as the labels
+  # are set to print), each laid out like the label: the QR code on the left, the name and part number beside it.
+  # E.g. one sign on the wall for a cabinet's supplies. Scanning a code requests that item, like a shelf label does.
+  # The codes are drawn as boxes, so they print sharp on any printer.
   #
-  # From 2 to 10 tiles across; as many rows as fit the page below the title, so a page is full. The more across, the
-  # smaller the spacing and the type (LAYOUTS).
+  # As many boxes across and down as fit the page below the title: on Letter or A4, 3 across and 8 down for 1in labels.
   #
-  #   SignPdf.new(labels, url: ->(label) { purchase_label_scan_url(label) }, title: 'Paint booth', columns: 4).render
+  #   SignPdf.new(labels, url: ->(label) { purchase_label_scan_url(label) }, title: 'Paint booth').render
   class SignPdf
-    # Tiles across => spacing (mm: gap between tiles, padding inside them, which is also the QR code's quiet zone,
-    # and how much narrower than the tile the code is) and the name's type size (points)
-    LAYOUTS = {
-      2 => { gap: 5.0, padding: 6.0, inset: 20.0, name: 18 },
-      3 => { gap: 5.0, padding: 6.0, inset: 4.0, name: 14 },
-      4 => { gap: 5.0, padding: 6.0, inset: 4.0, name: 11 },
-      6 => { gap: 3.0, padding: 3.0, inset: 0.0, name: 8 },
-      8 => { gap: 2.0, padding: 2.0, inset: 0.0, name: 6.5 },
-      10 => { gap: 2.0, padding: 1.5, inset: 0.0, name: 5.5 }
-    }.freeze
-    COLUMNS = LAYOUTS.keys.freeze
     PAPERS = { 'letter' => 'LETTER', 'a4' => 'A4' }.freeze
-    MARGIN = 12.0     # mm
+    MM_PER_IN = 25.4
+    TILE_WIDTH = 2.4 * MM_PER_IN # mm: a 62mm roll's label
+    MARGIN = 10.0     # mm
+    GAP_X = 5.0       # mm between boxes
+    GAP_Y = 3.5
+    PADDING = 2.0     # mm inside a box, which is also the QR code's quiet zone
+    SPACING = 2.5     # mm between the code and the text
     NAME_LINES = 3
-    MIN_SIZE = 4.0    # points: the smallest a long name gets
-    # A code shrinks to this share of the tile's width when that fits another row on the page
-    MIN_QR_SHARE = 0.75
+    NAME_SIZE = 16    # points: the biggest a name gets
+    PART_SIZE = 10
+    MIN_SIZE = 5.0    # points: the smallest a long name gets
 
-    def initialize(labels, url:, title: nil, columns: 3, paper: 'letter')
+    def initialize(labels, url:, title: nil, paper: 'letter', label_height_in: Settings.label_height_in)
       @labels = labels
       @url = url
       @title = title.to_s.squish.presence
-      @columns = COLUMNS.include?(columns.to_i) ? columns.to_i : 3
-      @layout = LAYOUTS[@columns]
       @paper = PAPERS[paper.to_s] || PAPERS['letter']
+      @tile_height = label_height_in.to_f * MM_PER_IN
     end
 
     def render
@@ -54,8 +48,6 @@ module RedmineQboPurchaseRequests
       @pdf.set_margins(MARGIN, MARGIN, MARGIN)
       @pdf.set_auto_page_break(false)
       new_page
-      # Tiles are as tall as the longest name needs (measured once there's a page: fonts are set up with it)
-      @name_lines = @labels.map { |label| fit_lines(label.name, text_width)[:lines].size }.max.to_i.clamp(1, NAME_LINES)
       @labels.each_with_index { |label, index| tile(label, index) }
       @pdf.output
     end
@@ -84,123 +76,91 @@ module RedmineQboPurchaseRequests
       @row = 0
     end
 
-    def gap
-      @layout[:gap]
-    end
-
-    def padding
-      @layout[:padding]
-    end
-
-    def name_size
-      @layout[:name]
-    end
-
-    def part_size
-      (name_size * 0.85).round(1)
-    end
-
-    # Between the code and the text
-    def spacing
-      [2.0, padding / 2].min
-    end
-
     def content_width
       @pdf.get_page_width - (2 * MARGIN)
     end
 
-    def available_height
-      @pdf.get_page_height - MARGIN - @top
+    def columns
+      @columns ||= [((content_width + GAP_X) / (TILE_WIDTH + GAP_X)).floor, 1].max
     end
 
-    def tile_width
-      (content_width - ((@columns - 1) * gap)) / @columns
-    end
-
-    def text_width
-      tile_width - (2 * padding)
-    end
-
-    # The name (as many lines as the longest name takes) and the part number
-    def text_height
-      (@name_lines * line_height(name_size)) + (part_numbers? ? line_height(part_size) : 0)
-    end
-
-    # The code as wide as the tile allows
-    def widest_qr
-      tile_width - (2 * padding) - @layout[:inset]
-    end
-
-    # As many rows as fit with the codes at their smallest; the tiles then stretch to fill the page, and the codes grow
-    # to fill the tiles
     def rows
-      @rows ||= begin
-        smallest = (2 * padding) + (widest_qr * MIN_QR_SHARE) + spacing + text_height
-        [((available_height + gap) / (smallest + gap)).floor, 1].max
-      end
+      @rows ||= [((@pdf.get_page_height - MARGIN - @top + GAP_Y) / (@tile_height + GAP_Y)).floor, 1].max
     end
 
-    def tile_height
-      (available_height - ((rows - 1) * gap)) / rows
+    # The boxes in the middle of the page, side to side
+    def left
+      (@pdf.get_page_width - ((columns * TILE_WIDTH) + ((columns - 1) * GAP_X))) / 2
     end
 
     def qr_size
-      [widest_qr, tile_height - (2 * padding) - spacing - text_height].min
+      @tile_height - (2 * PADDING)
     end
 
-    def part_numbers?
-      @part_numbers = @labels.any? { |label| label.part_number.present? } if @part_numbers.nil?
-      @part_numbers
+    def text_width
+      TILE_WIDTH - (2 * PADDING) - qr_size - SPACING
     end
 
     def line_height(size)
-      size * 0.3528 * 1.2 # points to mm, with leading
+      size * 0.3528 * 1.15 # points to mm, with leading
     end
 
     def tile(label, index)
-      column = index % @columns
+      column = index % columns
       if column.zero? && index.positive?
         @row += 1
         new_page if @row >= rows
       end
-      x = MARGIN + (column * (tile_width + gap))
-      y = @top + (@row * (tile_height + gap))
+      x = left + (column * (TILE_WIDTH + GAP_X))
+      y = @top + (@row * (@tile_height + GAP_Y))
 
+      # A light outline, as if the label were stuck on
       @pdf.set_draw_color(180, 180, 180)
-      @pdf.set_line_width(@columns > 4 ? 0.2 : 0.3)
-      @pdf.rounded_rect(x, y, tile_width, tile_height, [2.5, padding].min, '1111', 'D')
+      @pdf.set_line_width(0.25)
+      @pdf.rounded_rect(x, y, TILE_WIDTH, @tile_height, 2.0, '1111', 'D')
 
-      # The code and the text, in the middle of the tile
-      top = y + ((tile_height - (qr_size + spacing + text_height)) / 2)
-      draw_qr(@url.call(label), x + ((tile_width - qr_size) / 2), top, qr_size)
+      draw_qr(@url.call(label), x + PADDING, y + PADDING, qr_size)
 
-      text_y = top + qr_size + spacing
-      lines = fit_lines(label.name, text_width, max_lines: @name_lines)
+      # The name and the part number beside the code, in the middle from top to bottom
+      text_x = x + PADDING + qr_size + SPACING
+      part = part_fit(label.part_number)
+      part_height = part ? line_height(part) : 0
+      lines = fit_lines(label.name, text_width, height: qr_size - part_height)
+      name_height = lines[:lines].size * line_height(lines[:size])
+      text_y = y + ((@tile_height - name_height - part_height) / 2)
+
       @pdf.SetFontStyle('B', lines[:size])
       lines[:lines].each_with_index do |line, i|
-        @pdf.set_xy(x + padding, text_y + (i * line_height(lines[:size])))
-        @pdf.RDMCell(text_width, line_height(lines[:size]), line, 0, 0, 'C')
+        @pdf.set_xy(text_x, text_y + (i * line_height(lines[:size])))
+        @pdf.RDMCell(text_width, line_height(lines[:size]), line, 0, 0, 'L')
       end
-      return if label.part_number.blank?
+      return unless part
 
-      # A long part number gets smaller type, to stay inside the tile
-      size = part_size
+      @pdf.SetFontStyle('', part)
+      @pdf.set_xy(text_x, text_y + name_height)
+      @pdf.RDMCell(text_width, part_height, label.part_number, 0, 0, 'L')
+    end
+
+    # The part number's type size: smaller for a long one, to stay inside the box
+    def part_fit(part_number)
+      return if part_number.blank?
+
+      size = PART_SIZE.to_f
       @pdf.SetFontStyle('', size)
-      while size > MIN_SIZE && @pdf.get_string_width(label.part_number) > text_width
+      while size > MIN_SIZE && @pdf.get_string_width(part_number) > text_width
         size -= 0.5
         @pdf.SetFontStyle('', size)
       end
-      @pdf.set_xy(x + padding, text_y + (lines[:lines].size * line_height(lines[:size])))
-      @pdf.RDMCell(text_width, line_height(part_size), label.part_number, 0, 0, 'C')
+      size
     end
 
-    # The name in lines no wider than width, at the biggest size from the layout's down that takes max_lines lines or
-    # fewer; a name that won't fit even at MIN_SIZE has its long words broken
-    def fit_lines(text, width, max_lines: NAME_LINES)
-      size = name_size.to_f
+    # The name in lines no wider than width, at the biggest size from NAME_SIZE down that takes NAME_LINES lines or
+    # fewer and fits the height; a name that won't fit even at MIN_SIZE has its long words broken
+    def fit_lines(text, width, height:, max_lines: NAME_LINES)
+      size = NAME_SIZE.to_f
       while size >= MIN_SIZE
         lines = wrap(text, size, width)
-        return { size: size, lines: lines } if lines && lines.size <= max_lines
+        return { size: size, lines: lines } if lines && lines.size <= max_lines && lines.size * line_height(size) <= height
 
         size -= 0.5
       end
@@ -239,7 +199,7 @@ module RedmineQboPurchaseRequests
       end
     end
 
-    # The code's dark modules as black boxes, a row's neighbours joined into one box; the quiet zone is the tile's
+    # The code's dark modules as black boxes, a row's neighbours joined into one box; the quiet zone is the box's padding
     def draw_qr(text, x, y, size)
       modules = RQRCode::QRCode.new(text, level: :m).modules
       count = modules.size

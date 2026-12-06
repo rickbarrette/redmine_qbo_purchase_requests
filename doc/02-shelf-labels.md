@@ -41,11 +41,11 @@ Importing the same file again only adds the rows that are new.
 
 ## Making a sign
 
-A sign puts several items on one sheet of paper, e.g. for a cabinet door or the wall above a bench. Each item gets its QR code, name and part number, and scanning one works just like scanning a shelf label.
+A sign puts several items on one sheet of paper, e.g. for a cabinet door or the wall above a bench. Each item gets a box that looks like its shelf label, and scanning one works just like scanning the label. A page holds 24.
 
 1. **Purchase requests** » **Shelf labels**.
 2. Check the labels to put on the sign. Every item on a sign needs a shelf label first.
-3. Below the list, give it a title (e.g. *Paint booth*), pick how many across and the paper. 2 across gives big codes that scan from a step away; 8 or 10 across fit the most on a page, with small codes and small type, for scanning up close.
+3. Below the list, give it a title (e.g. *Paint booth*) and pick the paper.
 4. Click **Make a sign (PDF)**. The PDF opens in a new tab: print it on the office printer.
 
 Changing a label's name or part number means printing it again, but the QR code stays the same, so old copies still work. Deleting a label stops its printed copies from working.

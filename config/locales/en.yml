@@ -55,8 +55,6 @@ en:
   label_purchase_label_import_status_invalid: "Error"
   label_purchase_label_import_template: "Download an example file"
   label_purchase_label_sign_title: "Title"
-  label_purchase_label_sign_size: "Size"
-  label_purchase_label_sign_across: "%{count} across"
   label_purchase_label_sign_paper: "Paper"
   label_purchase_label_sign_letter: "Letter"
   label_purchase_label_sign_a4: "A4"
