@@ -59,6 +59,10 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     label = PurchaseLabel.last
     assert_redirected_to "/purchase_labels/#{label.id}"
     assert_equal [item.id, vendor.id, 12, 2], [label.item_id, label.vendor_id, label.quantity.to_i, label.author_id]
+    follow_redirect!
+    # The notice links to making another, with the same vendor
+    assert_select '#flash_notice', /Successful creation/
+    assert_select '#flash_notice a.purchase-label-create-another[href=?]', "/purchase_labels/new?vendor_id=#{vendor.id}", text: 'Create another'
 
     get '/purchase_labels'
     assert_select 'tr.purchase-label td.name a', text: 'Brake cleaner'
@@ -70,6 +74,26 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     delete "/purchase_labels/#{label.id}"
     assert_redirected_to '/purchase_labels'
     assert_not PurchaseLabel.exists?(label.id)
+  end
+
+  def test_create_and_add_another
+    vendor = create_vendor
+    login(:manage_purchase_labels)
+    get '/purchase_labels/new'
+    assert_select 'input[type=submit][name=continue][value=?]', 'Create and add another'
+
+    post '/purchase_labels', params: { continue: '1', purchase_label: { name: 'Tack cloths <b>', vendor_id: vendor.id, quantity: '12' } }
+    label = PurchaseLabel.last
+    assert_redirected_to "/purchase_labels/new?vendor_id=#{vendor.id}"
+    follow_redirect!
+    # A link to the label just made (its name escaped), and a blank form with the same vendor
+    assert_select '#flash_notice a[href=?]', "/purchase_labels/#{label.id}", text: 'Tack cloths <b>'
+    assert_select '#purchase_label_name[value]', 0
+    assert_select '#purchase_label_vendor_id option[selected][value=?]', vendor.id.to_s
+
+    # The label's page links to a new one too
+    get "/purchase_labels/#{label.id}"
+    assert_select '.contextual a[href=?]', "/purchase_labels/new?vendor_id=#{vendor.id}"
   end
 
   def test_autocomplete_offers_products_with_their_part_number_and_vendor

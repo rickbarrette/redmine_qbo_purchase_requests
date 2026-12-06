@@ -5,4 +5,5 @@
 <%= form_for @label, as: :purchase_label, url: purchase_labels_path, html: { id: "purchase-label-form" } do |f| %>
   <%= render 'form', f: f %>
   <%= submit_tag l(:button_create) %>
+  <%= submit_tag l(:button_create_and_continue), name: 'continue' %>
 <% end %>

@@ -24,7 +24,7 @@ Each scan asks for the label's quantity, e.g. one case. It's added to the open r
 1. **Purchase requests** » **Shelf labels** » **New shelf label**.
 2. Start typing the name and pick the QuickBooks product/service from the suggestions. That fills in the part number and the vendor. You can also type anything that isn't in QuickBooks.
 3. Set **Quantity per scan**: how many one scan asks for.
-4. Save. The label's page shows the label as it will print.
+4. Click **Create**. The label's page shows the label as it will print. Making several? **Create and add another** saves it and opens a blank form with the same vendor; print them afterwards from the list, or put them on a sign.
 5. Pick how many copies and click **Print label**. The page says when it's printed.
 
 ## Importing labels from a spreadsheet

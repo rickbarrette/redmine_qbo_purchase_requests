@@ -7,6 +7,7 @@
 <% end %>
 
 <div class="contextual">
+  <%= link_to sprite_icon('add', l(:label_purchase_label_new)), new_purchase_label_path(vendor_id: @label.vendor_id), class: 'icon icon-add' %>
   <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_label_path(@label), class: 'icon icon-edit' %>
 </div>
 

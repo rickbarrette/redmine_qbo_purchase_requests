@@ -262,3 +262,9 @@ table.purchase-label-import tr.import-exists td,
 table.purchase-label-import tr.import-invalid td.name {
   color: var(--oc-gray-6, #868e96);
 }
+
+/* In the notice after making a label */
+#flash_notice a.purchase-label-create-another {
+  margin-left: 8px;
+  font-weight: 600;
+}

@@ -96,6 +96,8 @@ en:
   text_purchase_label_import_exists: "Already a label"
   text_purchase_label_import_unknown_vendor: "No vendor named \"%{vendor}\": imported without a vendor"
   text_purchase_label_import_item: "QuickBooks product/service: %{item}"
+  label_purchase_label_create_another: "Create another"
+  notice_purchase_label_created: "Shelf label %{label} created."
   notice_purchase_labels_imported: "Labels imported: %{count}. They're checked below, ready for a sign."
   error_purchase_label_import_empty: "Choose a CSV file, or paste one."
   error_purchase_label_import_too_big: "The file is bigger than 1 MB."

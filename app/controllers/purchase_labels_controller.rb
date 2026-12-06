@@ -60,16 +60,26 @@ class PurchaseLabelsController < ApplicationController
     send_data RedmineQboPurchaseRequests::LabelImport.template, type: 'text/csv', filename: 'shelf-labels.csv'
   end
 
+  # vendor_id: the vendor to start with (Create and add another keeps the last label's)
   def new
-    @label = PurchaseLabel.new(quantity: 1)
+    @label = PurchaseLabel.new(quantity: 1, vendor_id: params[:vendor_id].presence)
     @vendors = Vendor.active.sorted.to_a
   end
 
   def create
     @label = PurchaseLabel.new(label_params.merge(author: User.current))
     if @label.save
-      flash[:notice] = l(:notice_successful_create)
-      redirect_to purchase_label_path(@label)
+      if params[:continue]
+        # Create and add another: a blank form, with the same vendor and a link to the label just made
+        flash[:notice] = l(:notice_purchase_label_created, label: view_context.link_to(@label.name, purchase_label_path(@label)))
+        redirect_to new_purchase_label_path(vendor_id: @label.vendor_id)
+      else
+        # The label's page, with a link in the notice to make another (with the same vendor)
+        another = view_context.link_to(l(:label_purchase_label_create_another), new_purchase_label_path(vendor_id: @label.vendor_id),
+                                       class: 'purchase-label-create-another')
+        flash[:notice] = "#{ERB::Util.html_escape(l(:notice_successful_create))} #{another}"
+        redirect_to purchase_label_path(@label)
+      end
     else
       @vendors = Vendor.active.sorted.to_a
       render :new, status: :unprocessable_entity
