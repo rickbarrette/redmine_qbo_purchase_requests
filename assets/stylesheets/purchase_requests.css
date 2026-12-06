@@ -82,3 +82,132 @@ table.purchase-request-additions td.qty {
     width: auto;
   }
 }
+
+/* Shelf labels */
+table.purchase-labels td.name,
+table.purchase-labels td.part-number {
+  text-align: left;
+}
+
+table.purchase-labels td.qty {
+  text-align: right;
+  width: 8em;
+}
+
+.purchase-label-preview-box {
+  margin: 0 0 12px;
+}
+
+/* The picture that's printed, bigger than life so it can be read */
+canvas.purchase-label-preview {
+  display: block;
+  width: 464px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--oc-gray-4, #ced4da);
+  border-radius: 3px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+form.purchase-label-print {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.purchase-label-copies {
+  width: 4em;
+}
+
+.purchase-label-print-status.error {
+  color: var(--oc-red-7, #c92a2a);
+}
+
+/* The scan page: made for a phone */
+.purchase-label-scan {
+  max-width: 28em;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.purchase-label-scan-name {
+  margin-bottom: 4px;
+  font-size: 1.6em;
+}
+
+.purchase-label-scan-part {
+  margin-top: 0;
+  color: var(--oc-gray-6, #666);
+  font-size: 1.1em;
+}
+
+.purchase-label-scan-result {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--oc-gray-1, #f1f3f5);
+}
+
+.purchase-label-scan-result[data-state="requested"] {
+  background: var(--oc-green-1, #d3f9d8);
+}
+
+.purchase-label-scan-result[data-state="repeat"] {
+  background: var(--oc-yellow-1, #fff3bf);
+}
+
+.purchase-label-scan-result[data-state="error"] {
+  background: var(--oc-red-1, #ffe3e3);
+}
+
+.purchase-label-scan-message {
+  margin: 0;
+  font-size: 1.4em;
+  font-weight: 600;
+}
+
+.purchase-label-scan-result[data-state="requested"] .purchase-label-scan-message::before {
+  content: "\2713  ";
+}
+
+.purchase-label-scan-details {
+  margin: 6px 0 0;
+}
+
+.purchase-label-scan-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.purchase-label-scan-controls[hidden],
+.purchase-label-scan [hidden] {
+  display: none;
+}
+
+.purchase-label-scan-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.purchase-label-scan button {
+  min-width: 3em;
+  min-height: 2.6em;
+  font-size: 1.2em;
+}
+
+input.purchase-label-scan-quantity {
+  width: 4.5em;
+  min-height: 2.2em;
+  font-size: 1.3em;
+  text-align: center;
+}
+
+.purchase-label-scan-links {
+  margin-top: 24px;
+}

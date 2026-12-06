@@ -1,0 +1,43 @@
+<%= render 'purchase_requests/assets' %>
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'purchase_labels', plugin: 'redmine_qbo_purchase_requests' %>
+<% end %>
+
+<%# purchase_labels.js requests it as soon as the page opens (a POST: opening the link alone requests nothing), then
+    shows what was requested with how many and Undo. Without scripts, the button below requests it. %>
+<div class="purchase-label-scan" data-url="<%= purchase_label_scan_path(@label) %>"
+     data-requesting="<%= l(:text_purchase_label_scan_requesting) %>" data-failed="<%= l(:text_purchase_label_scan_failed) %>"
+     data-locked="<%= l(:text_purchase_label_scan_ordered) %>" data-total-label="<%= l(:label_purchase_label_total) %>">
+  <h2 class="purchase-label-scan-name"><%= @label.name %></h2>
+  <% if @label.part_number.present? %>
+    <p class="purchase-label-scan-part"><%= @label.part_number %></p>
+  <% end %>
+
+  <div class="purchase-label-scan-result" role="status" aria-live="polite" hidden>
+    <p class="purchase-label-scan-message"><%= l(:text_purchase_label_scan_requesting) %></p>
+    <p class="purchase-label-scan-details"></p>
+  </div>
+
+  <div class="purchase-label-scan-controls" hidden>
+    <div class="purchase-label-scan-qty">
+      <button type="button" class="purchase-label-scan-minus" aria-label="-">&minus;</button>
+      <input type="number" class="purchase-label-scan-quantity" min="0" step="any" inputmode="decimal"
+             aria-label="<%= l(:label_purchase_request_qty) %>">
+      <button type="button" class="purchase-label-scan-plus" aria-label="+">+</button>
+    </div>
+    <button type="button" class="purchase-label-scan-undo"><%= l(:button_purchase_label_undo) %></button>
+  </div>
+  <button type="button" class="purchase-label-scan-again" hidden><%= l(:button_purchase_label_request) %></button>
+
+  <noscript>
+    <%= form_tag purchase_label_scan_path(@label) do %>
+      <%= submit_tag l(:button_purchase_label_request) %>
+    <% end %>
+  </noscript>
+
+  <p class="purchase-label-scan-links">
+    <% if RedmineQboPurchaseRequests.allowed?(:view_purchase_requests) %>
+      <%= link_to l(:label_purchase_request_plural), purchase_requests_path %>
+    <% end %>
+  </p>
+</div>

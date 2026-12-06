@@ -1,0 +1,15 @@
+<%= render 'purchase_requests/assets' %>
+
+<div class="contextual">
+  <%= link_to sprite_icon('del', l(:button_delete)), purchase_label_path(@label), method: :delete,
+        data: { confirm: l(:text_purchase_label_delete_confirm) }, class: 'icon icon-del' %>
+</div>
+
+<h2><%= link_to l(:label_purchase_label_plural), purchase_labels_path %> &#187; <%= link_to @label.name, purchase_label_path(@label) %></h2>
+
+<p class="purchase-request-info"><%= l(:text_purchase_label_reprint_info) %></p>
+
+<%= form_for @label, as: :purchase_label, url: purchase_label_path(@label), html: { method: :patch, id: "purchase-label-form" } do |f| %>
+  <%= render 'form', f: f %>
+  <%= submit_tag l(:button_save) %>
+<% end %>

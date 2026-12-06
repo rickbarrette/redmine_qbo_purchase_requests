@@ -1,0 +1,55 @@
+<%= render 'purchase_requests/assets' %>
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'qrcode', plugin: 'redmine_qbo_purchase_requests' %>
+  <%= javascript_include_tag 'purchase_labels', plugin: 'redmine_qbo_purchase_requests' %>
+  <%# The label font (redmine_qbo_labels' QboLabel), so the label prints in the same letters as part labels %>
+  <%= stylesheet_link_tag 'qbo_labels', plugin: 'redmine_qbo_labels' if RedmineQboPurchaseRequests.label_printing? %>
+<% end %>
+
+<div class="contextual">
+  <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_label_path(@label), class: 'icon icon-edit' %>
+</div>
+
+<h2><%= link_to l(:label_purchase_label_plural), purchase_labels_path %> &#187; <%= @label.name %></h2>
+
+<div class="purchase-label-page">
+  <div class="purchase-label-preview-box">
+    <%# Drawn by purchase_labels.js: the picture that's printed, 696 dots wide (the 62mm roll at 300 dpi) %>
+    <canvas class="purchase-label-preview" width="696" height="<%= RedmineQboPurchaseRequests::Settings.label_picture_height %>"
+            data-name="<%= @label.name %>" data-part-number="<%= @label.part_number %>" data-url="<%= @scan_url %>"></canvas>
+  </div>
+
+  <div class="box tabular purchase-label-details">
+    <p><label><%= l(:label_purchase_label_part_number) %></label> <%= @label.part_number.presence || '-' %></p>
+    <p><label><%= l(:label_purchase_request_item) %></label> <%= @label.item&.name || '-' %></p>
+    <p><label><%= l(:label_purchase_request_vendor) %></label> <%= @label.vendor&.name || l(:label_purchase_request_any_vendor) %></p>
+    <p><label><%= l(:label_purchase_label_quantity) %></label> <%= format_quantity(@label.quantity) %></p>
+    <p><label><%= l(:label_purchase_label_last_scanned) %></label> <%= @label.last_scanned_at ? format_time(@label.last_scanned_at) : '-' %></p>
+    <p>
+      <label><%= l(:label_purchase_label_scan_page) %></label> <%= link_to @scan_url, purchase_label_scan_path(@label) %>
+      <em class="info"><%= l(:text_purchase_label_scan_url_info) %></em>
+    </p>
+  </div>
+
+  <% if !RedmineQboPurchaseRequests.label_printing? %>
+    <p class="nodata"><%= l(:text_purchase_label_no_printing) %></p>
+  <% elsif @printers.empty? %>
+    <p class="nodata"><%= l(:text_purchase_label_no_printers) %></p>
+  <% else %>
+    <form class="purchase-label-print" data-url="<%= print_purchase_label_path(@label) %>"
+          data-sending="<%= l(:text_purchase_label_sending) %>" data-offline="<%= l(:text_purchase_label_offline) %>">
+      <% if @printers.size > 1 %>
+        <label><%= l(:label_purchase_label_printer) %>
+          <%= select_tag 'printer_id', options_for_select(@printers.map { |p| [p.name, p.id] }), id: nil %>
+        </label>
+      <% else %>
+        <%= hidden_field_tag 'printer_id', @printers.first.id, id: nil %>
+      <% end %>
+      <label><%= l(:label_purchase_label_copies) %>
+        <%= number_field_tag 'copies', 1, min: 1, max: PurchaseLabelsController::MAX_COPIES, id: nil, class: 'purchase-label-copies' %>
+      </label>
+      <button type="submit" class="purchase-label-print-button"><%= l(:button_purchase_label_print) %></button>
+      <span class="purchase-label-print-status" role="status"></span>
+    </form>
+  <% end %>
+</div>

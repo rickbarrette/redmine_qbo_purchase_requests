@@ -21,6 +21,11 @@ module RedmineQboPurchaseRequests
     Settings.values['require_approval'].to_s == '1'
   end
 
+  # Whether shelf labels can be printed: redmine_qbo_labels 2026.12.1 or later (pictures on label printers)
+  def self.label_printing?
+    defined?(LabelJob) && LabelJob.const_defined?(:LABEL_WIDTH) ? true : false
+  end
+
   def self.allowed?(permission, user = User.current)
     user.allowed_to?(permission, nil, global: true)
   end

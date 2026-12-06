@@ -12,6 +12,8 @@
 class PurchaseRequestAddition < ActiveRecord::Base
   belongs_to :purchase_request
   belongs_to :user
+  # The shelf label it was scanned from, if it was
+  belongs_to :purchase_label, optional: true
 
   validates :quantity, numericality: { greater_than: 0 }
 end

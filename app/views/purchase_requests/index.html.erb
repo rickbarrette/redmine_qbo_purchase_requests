@@ -1,6 +1,9 @@
 <%= render 'assets' %>
 
 <div class="contextual">
+  <% if RedmineQboPurchaseRequests.allowed?(:manage_purchase_labels) %>
+    <%= link_to sprite_icon('list', l(:label_purchase_label_plural)), purchase_labels_path, class: 'icon icon-list' %>
+  <% end %>
   <% if RedmineQboPurchaseRequests.allowed?(:add_purchase_requests) %>
     <%= link_to sprite_icon('add', l(:label_purchase_request_new)), new_purchase_request_path, class: 'icon icon-add' %>
   <% end %>

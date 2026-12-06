@@ -1,0 +1,42 @@
+<%= render 'purchase_requests/assets' %>
+
+<div class="contextual">
+  <%= link_to sprite_icon('add', l(:label_purchase_label_new)), new_purchase_label_path, class: 'icon icon-add' %>
+</div>
+
+<h2><%= link_to l(:label_purchase_request_plural), purchase_requests_path %> &#187; <%= l(:label_purchase_label_plural) %></h2>
+
+<p class="purchase-request-info"><%= l(:text_purchase_label_info) %></p>
+
+<% if @labels.empty? %>
+  <p class="nodata"><%= l(:text_purchase_label_none) %></p>
+<% else %>
+  <div class="autoscroll">
+    <table class="list purchase-labels">
+      <thead>
+        <tr>
+          <th><%= l(:label_purchase_label_name) %></th>
+          <th><%= l(:label_purchase_label_part_number) %></th>
+          <th><%= l(:label_purchase_request_vendor) %></th>
+          <th><%= l(:label_purchase_label_quantity) %></th>
+          <th><%= l(:label_purchase_label_last_scanned) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @labels.each do |label| %>
+          <tr class="purchase-label">
+            <td class="name"><%= link_to label.name, purchase_label_path(label) %></td>
+            <td class="part-number"><%= label.part_number %></td>
+            <td><%= label.vendor&.name %></td>
+            <td class="qty"><%= format_quantity(label.quantity) %></td>
+            <td><%= format_time(label.last_scanned_at) if label.last_scanned_at %></td>
+            <td class="buttons">
+              <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_label_path(label), class: 'icon icon-edit' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

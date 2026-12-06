@@ -18,6 +18,8 @@ Suggestions come up as you type:
 
 Even if you don't pick the suggestion, a request for the same thing is added to the open request. Each request keeps track of who asked for how many.
 
+If there's a [shelf label](doc:purchase-requests/shelf-labels) where it's kept, you can scan its QR code with your phone instead.
+
 You can cancel your own request until it's ordered, as long as nobody else has added to it.
 
 ## Ordering

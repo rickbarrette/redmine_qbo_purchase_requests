@@ -1,0 +1,31 @@
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'purchase_labels', plugin: 'redmine_qbo_purchase_requests' %>
+<% end %>
+
+<%= error_messages_for 'label' %>
+
+<%# The name suggests QuickBooks products/services with redmine_qbo_lineitems' suggestions (its scripts are on every
+    page): picking one fills in the product/service, and purchase_labels.js the part number and vendor. %>
+<div class="box tabular line-item purchase-label-form">
+  <%= f.hidden_field :item_id, class: 'item-id-field' %>
+  <p>
+    <%= f.label :name, l(:label_purchase_label_name), class: 'required' %>
+    <%= f.text_field :name, size: 50, maxlength: 60, autocomplete: 'off', class: 'line-item-description',
+          data: { autocomplete_url: autocomplete_purchase_labels_path } %>
+    <em class="info"><%= l(:text_purchase_label_name_info) %></em>
+  </p>
+  <p>
+    <%= f.label :part_number, l(:label_purchase_label_part_number) %>
+    <%= f.text_field :part_number, size: 30, maxlength: 60, class: 'purchase-label-part-number' %>
+  </p>
+  <p>
+    <%= f.label :vendor_id, l(:label_purchase_request_vendor) %>
+    <%= f.select :vendor_id, @vendors.map { |v| [v.name, v.id] }, { include_blank: l(:label_purchase_request_any_vendor) },
+          class: 'purchase-label-vendor' %>
+  </p>
+  <p>
+    <%= f.label :quantity, l(:label_purchase_label_quantity), class: 'required' %>
+    <%= f.number_field :quantity, value: format_quantity(@label.quantity), step: 'any', min: 0, class: 'purchase-label-quantity' %>
+    <em class="info"><%= l(:text_purchase_label_quantity_info) %></em>
+  </p>
+</div>

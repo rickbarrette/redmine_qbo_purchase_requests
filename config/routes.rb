@@ -25,4 +25,23 @@ RedmineApp::Application.routes.draw do
     end
   end
 
+  # Shelf labels, and printing them
+  resources :purchase_labels do
+    collection do
+      get :autocomplete
+      get 'print_jobs/:job_id', action: :print_job, as: :print_job
+    end
+    member do
+      post :print
+    end
+  end
+
+  # What a shelf label's QR code opens (short, for a small QR code): the page, requesting it, and changing or taking
+  # back the request it made
+  get 'pr/:id', to: 'purchase_label_scans#show', as: :purchase_label_scan, constraints: { id: /\d+/ }
+  post 'pr/:id', to: 'purchase_label_scans#create', constraints: { id: /\d+/ }
+  patch 'pr/:id/:addition_id', to: 'purchase_label_scans#update', as: :purchase_label_scan_addition,
+                               constraints: { id: /\d+/, addition_id: /\d+/ }
+  delete 'pr/:id/:addition_id', to: 'purchase_label_scans#destroy', constraints: { id: /\d+/, addition_id: /\d+/ }
+
 end

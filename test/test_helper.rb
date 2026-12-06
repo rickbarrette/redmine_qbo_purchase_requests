@@ -12,7 +12,7 @@ require File.expand_path('../../../test/test_helper', __dir__)
 
 module PurchaseRequestsTestHelper
   PERMISSIONS = %i[view_purchase_requests add_purchase_requests manage_purchase_requests
-                   approve_purchase_requests].freeze
+                   approve_purchase_requests manage_purchase_labels].freeze
 
   def self.included(base)
     base.include ActiveJob::TestHelper
@@ -26,6 +26,7 @@ module PurchaseRequestsTestHelper
       PurchaseRequest.stubs(:preferred_vendor_id).returns(nil)
       PurchaseRequestAddition.delete_all
       PurchaseRequest.delete_all
+      PurchaseLabel.delete_all
       Vendor.where(id: 9800..9899).delete_all
       Item.where(id: 9800..9899).delete_all
       Setting.plugin_redmine_qbo_purchase_requests = RedmineQboPurchaseRequests::Settings::DEFAULTS.dup

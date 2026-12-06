@@ -47,8 +47,9 @@ class PurchaseRequest < ActiveRecord::Base
 
   # Records a request for quantity of something. It adds to the pending request the user picked (request_id),
   # or to a pending request for the same product/service or description, or else makes a new request.
-  # Returns [request, merged], merged true when it added to an existing request.
-  def self.submit(user:, description:, quantity:, item_id: nil, vendor_id: nil, request_id: nil)
+  # Returns [request, merged], merged true when it added to an existing request. purchase_label_id is the shelf label it
+  # was scanned from (PurchaseLabel#request_for).
+  def self.submit(user:, description:, quantity:, item_id: nil, vendor_id: nil, request_id: nil, purchase_label_id: nil)
     item_id = item_id.presence && Item.find_by(id: item_id)&.id
     vendor_id = vendor_id.presence && Vendor.find_by(id: vendor_id)&.id
 
@@ -61,8 +62,9 @@ class PurchaseRequest < ActiveRecord::Base
       request.vendor_id ||= vendor_id || (suggested_vendor_id(item_id: item_id, description: description) unless merged)
       request.item_id ||= item_id
       request.save!
-      request.additions.create!(user: user, quantity: quantity, created_at: Time.current)
-      request.update_column(:quantity, request.additions.sum(:quantity))
+      request.additions.create!(user: user, quantity: quantity, purchase_label_id: purchase_label_id,
+                                created_at: Time.current)
+      request.update_quantity!
       [request, merged]
     end
   end
@@ -96,6 +98,35 @@ class PurchaseRequest < ActiveRecord::Base
 
   def pending?
     PENDING.include?(status)
+  end
+
+  # The total of what everyone asked for
+  def update_quantity!
+    update_column(:quantity, additions.sum(:quantity))
+  end
+
+  # Changes how many one person's ask was for, while the request hasn't been ordered
+  def change_addition!(addition, quantity)
+    return false unless pending? && addition.purchase_request_id == id && quantity.to_d.positive?
+
+    transaction do
+      addition.update!(quantity: quantity)
+      update_quantity!
+    end
+    true
+  end
+
+  # Takes back one person's ask (e.g. a scan made by mistake), while the request hasn't been ordered. A request
+  # nobody is asking for any more is deleted. Returns false when it can't be taken back.
+  def remove_addition!(addition)
+    return false unless pending? && addition.purchase_request_id == id
+
+    transaction do
+      addition.destroy!
+      additions.reset
+      additions.exists? ? update_quantity! : destroy!
+    end
+    true
   end
 
   def closed?

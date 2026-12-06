@@ -1,0 +1,8 @@
+<%= render 'purchase_requests/assets' %>
+
+<h2><%= link_to l(:label_purchase_label_plural), purchase_labels_path %> &#187; <%= l(:label_purchase_label_new) %></h2>
+
+<%= form_for @label, as: :purchase_label, url: purchase_labels_path, html: { id: "purchase-label-form" } do |f| %>
+  <%= render 'form', f: f %>
+  <%= submit_tag l(:button_create) %>
+<% end %>

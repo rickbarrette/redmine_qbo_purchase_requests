@@ -13,6 +13,7 @@ A how-to guide for shop staff is in [doc/](doc/). redmine_qbo's `{{qbo_doc_index
 * **Redmine:** 7.0+
 * **[redmine_qbo](https://github.com/rickbarrette/redmine_qbo)** 2026.11.2+, connected to QuickBooks: products/services and vendors come from QuickBooks
 * **[redmine_qbo_lineitems](https://github.com/rickbarrette/redmine_qbo_lineitems)** 2026.12.0+: the request form is its line item rows
+* Optional: **[redmine_qbo_labels](https://github.com/rickbarrette/redmine_qbo_labels)** 2026.12.1+ and its print agent 2026.12.0+, to print shelf labels on a Brother QL label printer
 
 ## Installation
 
@@ -41,6 +42,31 @@ The **To order** tab groups the open requests by vendor. For each vendor, check 
 
 A request's page shows its details and who asked for it. From there it can be edited (description and vendor), ordered, received or denied. Whoever requested something can cancel it until it's ordered, as long as nobody else has added to it.
 
+## Shelf labels
+
+Stick a label where something is kept: its name, part number and a QR code. When it's running low, a tech scans the code with their phone's camera, and it's requested: no typing.
+
+```
+┌───────────────────────────────┐
+│ ▓▓▓▓▓▓  Brake parts           │
+│ ▓▓▓▓▓▓  cleaner               │
+│ ▓▓▓▓▓▓  BC-14                 │
+└───────────────────────────────┘   62mm (2.4in) x 1in
+```
+
+* **Purchase requests » Shelf labels » New shelf label**: a name, a part number, a vendor and how many each scan asks for (e.g. 12 for a case). The name suggests QuickBooks products/services; picking one fills in its part number (SKU) and vendor. Anything else can be typed: a label doesn't need a product/service. It isn't inventory: nothing is counted.
+* **Print label** on the label's page prints it on a label printer through [redmine_qbo_labels](https://github.com/rickbarrette/redmine_qbo_labels) (2026.12.1 or later, with print agent 2026.12.0 or later), across the 62mm roll, 1in tall (see Settings). The page shows the label as it prints.
+* **Scanning** opens the label's page in Redmine (`/pr/<id>`; a login first if the phone isn't logged in). The page requests it as soon as it opens: the label's quantity, from its vendor, added to the open request for it like any other request. It then shows **Requested** with the total, **−**/**+** to change how many and **Undo**, while the request hasn't been ordered. Scanning again within 15 minutes doesn't request it again. If it's already on order, the page says so.
+* The QR code holds Redmine's host name (Administration » Settings » General), so labels printed inside the shop work on a phone anywhere Redmine can be reached. Turn on Redmine's *Autologin* (Administration » Settings » Authentication) so techs stay logged in on their phones.
+* Changing a label's name or part number needs it printed again; its QR code stays the same. Deleting a label stops its printed labels from working (its requests stay).
+
+## Settings
+
+**Administration » Plugins » Redmine QBO Purchase Requests plugin » Configure**:
+
+* **Require approval**: see Approval.
+* **Shelf label height**: inches, 0.75 to 2 (default 1), counting the blank feed the printer adds at each end.
+
 ## Approval
 
 Off by default. Turn on **Require approval** in the plugin's settings and new requests wait under **Awaiting approval** until someone with *Approve purchase requests* approves them. Then they show up to order.
@@ -55,6 +81,7 @@ All global (Administration » Roles and permissions):
 | Add purchase requests | Requesting items, and cancelling your own requests before they're ordered |
 | Order and receive purchase requests | Marking requests ordered and received, editing, denying and cancelling them |
 | Approve purchase requests | Approving and denying requests, when approval is required |
+| Manage shelf labels | Adding, editing, deleting and printing shelf labels. Scanning one needs *Add purchase requests* |
 
 ## License
 

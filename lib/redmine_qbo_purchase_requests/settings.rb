@@ -13,8 +13,24 @@ module RedmineQboPurchaseRequests
   module Settings
     DEFAULTS = {
       # Requests wait for someone with "Approve purchase requests" before they can be ordered
-      'require_approval' => '0'
+      'require_approval' => '0',
+      # Shelf labels: how tall they are (inches), across a 62mm roll, counting the printer's feed at each end
+      'label_height_in' => '1'
     }.freeze
+
+    # Shelf labels are drawn at the label printer's 300 dpi; the printer adds this much blank feed at each end (dots)
+    LABEL_DPI = 300
+    LABEL_FEED_DOTS = 35
+
+    def self.label_height_in
+      number = Float(values['label_height_in'].to_s, exception: false) || Float(DEFAULTS['label_height_in'])
+      number.clamp(0.75, 2.0)
+    end
+
+    # The shelf label picture's height in dots: the label's height less the printer's feed
+    def self.label_picture_height
+      (label_height_in * LABEL_DPI).floor - (2 * LABEL_FEED_DOTS)
+    end
 
     def self.values
       DEFAULTS.merge((Setting.plugin_redmine_qbo_purchase_requests.presence || {}).to_h.stringify_keys)

@@ -5,3 +5,8 @@
   <%= check_box_tag 'settings[require_approval]', '1', values['require_approval'].to_s == '1' %>
   <em class="info"><%= l(:text_require_approval_info) %></em>
 </p>
+<p>
+  <%= label_tag 'settings[label_height_in]', l(:field_label_height_in) %>
+  <%= number_field_tag 'settings[label_height_in]', values['label_height_in'], min: 0.75, max: 2, step: 0.05, size: 5 %>
+  <em class="info"><%= l(:text_label_height_in_info) %></em>
+</p>
