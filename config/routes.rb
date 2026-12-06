@@ -29,6 +29,11 @@ RedmineApp::Application.routes.draw do
   resources :purchase_labels do
     collection do
       get :autocomplete
+      get :sign
+      get :new_import
+      post :preview_import
+      post :import
+      get :import_template
       get 'print_jobs/:job_id', action: :print_job, as: :print_job
     end
     member do

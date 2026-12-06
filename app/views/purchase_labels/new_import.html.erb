@@ -1,0 +1,21 @@
+<%= render 'purchase_requests/assets' %>
+
+<h2><%= link_to l(:label_purchase_label_plural), purchase_labels_path %> &#187; <%= l(:label_purchase_label_import) %></h2>
+
+<p class="purchase-request-info"><%= l(:text_purchase_label_import_info) %></p>
+<p><%= link_to sprite_icon('download', l(:label_purchase_label_import_template)), import_template_purchase_labels_path, class: 'icon icon-download' %></p>
+
+<%= form_tag preview_import_purchase_labels_path, multipart: true, id: 'purchase-label-import-form' do %>
+  <div class="box tabular">
+    <p>
+      <label for="purchase-label-import-file"><%= l(:label_purchase_label_import_file) %></label>
+      <%= file_field_tag 'file', id: 'purchase-label-import-file', accept: '.csv,text/csv,text/plain' %>
+    </p>
+    <p>
+      <label for="purchase-label-import-csv"><%= l(:label_purchase_label_import_paste) %></label>
+      <%= text_area_tag 'csv', @csv.to_s.first(20_000), id: 'purchase-label-import-csv', rows: 8, cols: 70,
+            placeholder: RedmineQboPurchaseRequests::LabelImport.template.lines.first(2).join %>
+    </p>
+  </div>
+  <%= submit_tag l(:button_purchase_label_preview) %>
+<% end %>

@@ -127,6 +127,75 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  def test_a_sign_of_the_checked_labels
+    labels = [create_label, create_label(name: 'Nitrile gloves, large (box of 100)', part_number: 'NG-L-100'),
+              create_label(name: 'Shop towels', part_number: nil)]
+    login(:view_purchase_requests)
+    get '/purchase_labels/sign', params: { ids: labels.map(&:id) }
+    assert_response :forbidden
+
+    login(:manage_purchase_labels)
+    get '/purchase_labels'
+    assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][target="_blank"]'
+    assert_select 'tr.purchase-label input[name="ids[]"]', 3
+
+    get '/purchase_labels/sign', params: { ids: [] }
+    assert_redirected_to '/purchase_labels'
+    assert_equal 'No labels were checked.', flash[:warning]
+
+    %w[2 3 4].each do |columns|
+      get '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', columns: columns, paper: 'a4' }
+      assert_response :success
+      assert_equal 'application/pdf', response.media_type
+      assert response.body.start_with?('%PDF')
+      assert_match 'paint-booth.pdf', response.headers['Content-Disposition']
+    end
+  end
+
+  def test_a_sign_runs_onto_more_pages
+    labels = Array.new(17) { |i| create_label(name: "Item #{i}") }
+    pdf = RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(l) { "https://redmine.example.com/pr/#{l.id}" },
+                                                          columns: 4, paper: 'letter').render
+    # 16 small tiles fit on a Letter page
+    assert_equal 2, pdf.scan(%r{/Type\s*/Page\b}).size
+  end
+
+  def test_importing_labels_from_a_csv_file
+    create_label(name: 'Shop towels', part_number: nil)
+    login(:manage_purchase_labels)
+    get '/purchase_labels'
+    assert_select 'a[href="/purchase_labels/new_import"]'
+
+    get '/purchase_labels/import_template'
+    assert_equal 'text/csv', response.media_type
+    assert response.body.start_with?('Name,Part number,Vendor,Quantity')
+
+    get '/purchase_labels/new_import'
+    assert_response :success
+    post '/purchase_labels/preview_import', params: { csv: 'Part,Qty' }
+    assert_response :unprocessable_entity
+    assert_select '#flash_error', /needs a Name column/
+
+    csv = "Name,Part number,Quantity\nShop towels,,\nZip ties,ZT-8,2\nRags,,\nGloves,,lots\n"
+    file = Rack::Test::UploadedFile.new(StringIO.new(csv), 'text/csv', original_filename: 'labels.csv')
+    post '/purchase_labels/preview_import', params: { file: file }
+    assert_response :success
+    assert_select 'tr.import-new', 2
+    assert_select 'tr.import-exists td.name', text: 'Shop towels'
+    assert_select 'tr.import-invalid td.qty', text: 'lots'
+    assert_equal 1, PurchaseLabel.count # nothing saved yet
+    encoded = css_select('input[name=csv_base64]').first['value']
+    assert_select 'input[type=submit][value=?]', 'Import 2 labels'
+
+    post '/purchase_labels/import', params: { csv_base64: encoded }
+    first = PurchaseLabel.find_by!(name: 'Zip ties')
+    assert_redirected_to "/purchase_labels?new_from=#{first.id}"
+    assert_equal 3, PurchaseLabel.count
+    follow_redirect!
+    # The new ones start checked, ready for a sign
+    assert_select 'tr.purchase-label input[name="ids[]"][checked]', 2
+  end
+
   def test_scanning_needs_a_login_and_add_purchase_requests
     label = create_label
     get "/pr/#{label.id}"

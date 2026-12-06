@@ -25,8 +25,39 @@ class PurchaseLabelsController < ApplicationController
   SUGGESTIONS = 20
   MAX_COPIES = 10
 
+  # new_from: labels from this id on start checked (the ones just imported), ready for a sign
   def index
     @labels = PurchaseLabel.sorted.includes(:vendor).to_a
+    @checked_from = params[:new_from].to_i if params[:new_from].present?
+  end
+
+  # Importing labels from a CSV file: the form, a preview of what each row does, then making them
+  def new_import; end
+
+  def preview_import
+    @csv = read_csv
+    @import = RedmineQboPurchaseRequests::LabelImport.new(@csv)
+    return if @import.valid?
+
+    flash.now[:error] = @import.error
+    render :new_import, status: :unprocessable_entity
+  end
+
+  def import
+    import = RedmineQboPurchaseRequests::LabelImport.new(decode_csv_param)
+    unless import.valid?
+      flash[:error] = import.error
+      return redirect_to(new_import_purchase_labels_path)
+    end
+
+    labels = import.save(User.current)
+    flash[:notice] = l(:notice_purchase_labels_imported, count: labels.size)
+    redirect_to purchase_labels_path(labels.any? ? { new_from: labels.map(&:id).min } : {})
+  end
+
+  # An example file with the headers the import knows
+  def import_template
+    send_data RedmineQboPurchaseRequests::LabelImport.template, type: 'text/csv', filename: 'shelf-labels.csv'
   end
 
   def new
@@ -69,6 +100,21 @@ class PurchaseLabelsController < ApplicationController
     @label.destroy
     flash[:notice] = l(:notice_successful_delete)
     redirect_to purchase_labels_path
+  end
+
+  # A sign of the checked labels: a PDF with each one's QR code, name and part number, to print and put up
+  def sign
+    ids = Array(params[:ids]).map(&:to_i)
+    labels = PurchaseLabel.where(id: ids).sorted.to_a
+    if labels.empty?
+      flash[:warning] = l(:warning_purchase_labels_none_checked)
+      return redirect_to(purchase_labels_path)
+    end
+
+    pdf = RedmineQboPurchaseRequests::SignPdf.new(labels, url: ->(label) { scan_url(label) }, title: params[:title],
+                                                          columns: params[:columns], paper: params[:paper]).render
+    filename = "#{params[:title].to_s.parameterize.presence || 'shelf-labels'}.pdf"
+    send_data pdf, type: 'application/pdf', filename: filename, disposition: 'inline'
   end
 
   # QuickBooks products/services for the label form
@@ -117,6 +163,20 @@ class PurchaseLabelsController < ApplicationController
   end
 
   private
+
+  # The uploaded file, or text pasted into the form
+  def read_csv
+    file = params[:file]
+    text = file.respond_to?(:read) ? file.read(RedmineQboPurchaseRequests::LabelImport::MAX_BYTES + 1) : params[:csv]
+    text.to_s
+  end
+
+  # The preview sends the file back base64 encoded, so its line breaks and spaces arrive as they were
+  def decode_csv_param
+    Base64.strict_decode64(params[:csv_base64].to_s)
+  rescue ArgumentError
+    ''
+  end
 
   def find_label
     @label = PurchaseLabel.find(params[:id])

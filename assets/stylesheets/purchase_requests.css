@@ -211,3 +211,54 @@ input.purchase-label-scan-quantity {
 .purchase-label-scan-links {
   margin-top: 24px;
 }
+
+fieldset.purchase-label-sign {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+fieldset.purchase-label-sign .purchase-request-info {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Importing shelf labels: what each row will do */
+table.purchase-label-import td.name,
+table.purchase-label-import td.part-number,
+table.purchase-label-import td.notes {
+  text-align: left;
+}
+
+table.purchase-label-import td.line {
+  width: 3em;
+}
+
+.purchase-label-import-status {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.purchase-label-import-status.status-new {
+  background: var(--oc-green-1, #d3f9d8);
+  color: var(--oc-green-9, #2b8a3e);
+}
+
+.purchase-label-import-status.status-exists {
+  background: var(--oc-gray-2, #e9ecef);
+  color: var(--oc-gray-7, #495057);
+}
+
+.purchase-label-import-status.status-invalid {
+  background: var(--oc-red-1, #ffe3e3);
+  color: var(--oc-red-9, #c92a2a);
+}
+
+table.purchase-label-import tr.import-exists td,
+table.purchase-label-import tr.import-invalid td.name {
+  color: var(--oc-gray-6, #868e96);
+}

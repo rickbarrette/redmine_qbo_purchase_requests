@@ -1,0 +1,47 @@
+<%= render 'purchase_requests/assets' %>
+
+<h2><%= link_to l(:label_purchase_label_plural), purchase_labels_path %> &#187; <%= l(:label_purchase_label_import) %></h2>
+
+<p class="purchase-request-info"><%= l(:text_purchase_label_import_preview) %></p>
+
+<div class="autoscroll">
+  <table class="list purchase-label-import">
+    <thead>
+      <tr>
+        <th><%= l(:label_purchase_label_import_line) %></th>
+        <th><%= l(:label_purchase_label_import_status) %></th>
+        <th><%= l(:label_purchase_label_name) %></th>
+        <th><%= l(:label_purchase_label_part_number) %></th>
+        <th><%= l(:label_purchase_request_vendor) %></th>
+        <th><%= l(:label_purchase_label_quantity) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @import.rows.each do |row| %>
+        <tr class="import-<%= row.status %>">
+          <td class="line"><%= row.line %></td>
+          <td class="status"><span class="purchase-label-import-status status-<%= row.status %>"><%= l("label_purchase_label_import_status_#{row.status}") %></span></td>
+          <td class="name"><%= row.label.name %></td>
+          <td class="part-number"><%= row.label.part_number %></td>
+          <td><%= row.label.vendor&.name %></td>
+          <%# What the file said when it isn't a number (Rails would show 0) %>
+          <td class="qty"><%= row.label.errors[:quantity].any? ? row.label.quantity_before_type_cast : format_quantity(row.label.quantity) %></td>
+          <td class="notes"><%= row.notes.join('. ') %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% count = @import.new_rows.size %>
+<% if count.zero? %>
+  <p class="nodata"><%= l(:text_purchase_label_import_none_new) %></p>
+  <p><%= link_to l(:button_back), new_import_purchase_labels_path %></p>
+<% else %>
+  <%= form_tag import_purchase_labels_path do %>
+    <%= hidden_field_tag 'csv_base64', Base64.strict_encode64(@csv), id: nil %>
+    <%= submit_tag l(:button_purchase_label_import_confirm, count: count) %>
+    <%= link_to l(:button_cancel), new_import_purchase_labels_path %>
+  <% end %>
+<% end %>

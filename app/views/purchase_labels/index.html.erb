@@ -2,6 +2,7 @@
 
 <div class="contextual">
   <%= link_to sprite_icon('add', l(:label_purchase_label_new)), new_purchase_label_path, class: 'icon icon-add' %>
+  <%= link_to sprite_icon('import', l(:button_purchase_label_import)), new_import_purchase_labels_path, class: 'icon icon-import' %>
 </div>
 
 <h2><%= link_to l(:label_purchase_request_plural), purchase_requests_path %> &#187; <%= l(:label_purchase_label_plural) %></h2>
@@ -11,32 +12,53 @@
 <% if @labels.empty? %>
   <p class="nodata"><%= l(:text_purchase_label_none) %></p>
 <% else %>
-  <div class="autoscroll">
-    <table class="list purchase-labels">
-      <thead>
-        <tr>
-          <th><%= l(:label_purchase_label_name) %></th>
-          <th><%= l(:label_purchase_label_part_number) %></th>
-          <th><%= l(:label_purchase_request_vendor) %></th>
-          <th><%= l(:label_purchase_label_quantity) %></th>
-          <th><%= l(:label_purchase_label_last_scanned) %></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @labels.each do |label| %>
-          <tr class="purchase-label">
-            <td class="name"><%= link_to label.name, purchase_label_path(label) %></td>
-            <td class="part-number"><%= label.part_number %></td>
-            <td><%= label.vendor&.name %></td>
-            <td class="qty"><%= format_quantity(label.quantity) %></td>
-            <td><%= format_time(label.last_scanned_at) if label.last_scanned_at %></td>
-            <td class="buttons">
-              <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_label_path(label), class: 'icon icon-edit' %>
-            </td>
+  <%# The checked labels go on a sign (a PDF, opened in a new tab) %>
+  <%= form_tag sign_purchase_labels_path, method: :get, target: '_blank', id: 'purchase-label-sign-form' do %>
+    <div class="autoscroll">
+      <table class="list purchase-labels">
+        <thead>
+          <tr>
+            <th class="checkbox"><input type="checkbox" class="purchase-request-toggle-all" title="<%= l(:button_check_all) %>"></th>
+            <th><%= l(:label_purchase_label_name) %></th>
+            <th><%= l(:label_purchase_label_part_number) %></th>
+            <th><%= l(:label_purchase_request_vendor) %></th>
+            <th><%= l(:label_purchase_label_quantity) %></th>
+            <th><%= l(:label_purchase_label_last_scanned) %></th>
+            <th></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          <% @labels.each do |label| %>
+            <tr class="purchase-label">
+              <td class="checkbox"><%= check_box_tag 'ids[]', label.id, @checked_from.present? && label.id >= @checked_from, id: nil %></td>
+              <td class="name"><%= link_to label.name, purchase_label_path(label) %></td>
+              <td class="part-number"><%= label.part_number %></td>
+              <td><%= label.vendor&.name %></td>
+              <td class="qty"><%= format_quantity(label.quantity) %></td>
+              <td><%= format_time(label.last_scanned_at) if label.last_scanned_at %></td>
+              <td class="buttons">
+                <%= link_to sprite_icon('edit', l(:button_edit)), edit_purchase_label_path(label), class: 'icon icon-edit' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <fieldset class="box purchase-label-sign">
+      <p class="purchase-request-info"><%= l(:text_purchase_label_sign_form_info) %></p>
+      <label><%= l(:label_purchase_label_sign_title) %>
+        <%= text_field_tag 'title', '', id: nil, maxlength: 60, size: 30 %>
+      </label>
+      <label><%= l(:label_purchase_label_sign_size) %>
+        <%= select_tag 'columns', options_for_select([[l(:label_purchase_label_sign_large), 2],
+              [l(:label_purchase_label_sign_medium), 3], [l(:label_purchase_label_sign_small), 4]], 3), id: nil %>
+      </label>
+      <label><%= l(:label_purchase_label_sign_paper) %>
+        <%= select_tag 'paper', options_for_select([[l(:label_purchase_label_sign_letter), 'letter'],
+              [l(:label_purchase_label_sign_a4), 'a4']], 'letter'), id: nil %>
+      </label>
+      <%= submit_tag l(:button_purchase_label_sign), name: nil %>
+    </fieldset>
+  <% end %>
 <% end %>

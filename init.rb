@@ -49,7 +49,8 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   # Shelf labels: adding, editing and printing them (printing needs redmine_qbo_labels)
   permission :manage_purchase_labels,
              { purchase_labels: [:index, :new, :create, :show, :edit, :update, :destroy, :autocomplete, :print,
-                                 :print_job] }, global: true
+                                 :print_job, :sign, :new_import, :preview_import, :import,
+                                 :import_template] }, global: true
   # Approving requests, when the plugin's settings require approval before ordering
   permission :approve_purchase_requests, { purchase_requests: [:approve, :deny] }, global: true
 
