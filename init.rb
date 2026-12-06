@@ -14,8 +14,9 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
   name 'Redmine QBO Purchase Requests plugin'
   author 'Rick Barrette'
   description 'One shop-wide list of things to buy: techs request parts and supplies, repeat requests add to the ' \
-              'open one, and whoever orders works through the list grouped by QuickBooks vendor'
-  version '2026.12.5'
+              'open one, and whoever orders works through the list grouped by QuickBooks vendor; shelf labels request ' \
+              'their item when their QR code is scanned'
+  version '2026.12.6'
   url 'https://github.com/rickbarrette/redmine_qbo_purchase_requests'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'
@@ -38,11 +39,17 @@ Redmine::Plugin.register :redmine_qbo_purchase_requests do
 
   # The list and a request's page
   permission :view_purchase_requests, { purchase_requests: [:index, :show] }, global: true
-  # The request form (and its suggestions), and cancelling your own requests before they're ordered
-  permission :add_purchase_requests, { purchase_requests: [:new, :create, :autocomplete, :cancel] }, global: true
+  # The request form (and its suggestions), cancelling your own requests before they're ordered, and scanning shelf
+  # labels (which requests their item)
+  permission :add_purchase_requests, { purchase_requests: [:new, :create, :autocomplete, :cancel],
+                                       purchase_label_scans: [:show, :create, :update, :destroy] }, global: true
   # Ordering, receiving, denying and editing requests
   permission :manage_purchase_requests,
              { purchase_requests: [:edit, :update, :order, :receive, :deny, :cancel] }, global: true
+  # Shelf labels: adding, editing and printing them (printing needs redmine_qbo_labels)
+  permission :manage_purchase_labels,
+             { purchase_labels: [:index, :new, :create, :show, :edit, :update, :destroy, :autocomplete, :print,
+                                 :print_job] }, global: true
   # Approving requests, when the plugin's settings require approval before ordering
   permission :approve_purchase_requests, { purchase_requests: [:approve, :deny] }, global: true
 
