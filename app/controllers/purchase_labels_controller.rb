@@ -18,14 +18,16 @@ class PurchaseLabelsController < ApplicationController
 
   before_action :authorize_global
   before_action :find_label, only: [:show, :edit, :update, :destroy, :print]
-  before_action :find_printers, only: [:show, :print]
+  before_action :find_printers, only: [:index, :show, :print]
 
   helper :purchase_requests
+  helper_method :scan_url
 
   SUGGESTIONS = 20
   MAX_COPIES = 10
 
-  # new_from: labels from this id on start checked (the ones just imported), ready for a sign
+  # new_from: labels from this id on start checked (the ones just imported), ready for a sign or printing. The
+  # checked labels can also be printed on a label printer in one go: the browser draws each one and sends it to print
   def index
     @labels = PurchaseLabel.sorted.includes(:vendor).to_a
     @checked_from = params[:new_from].to_i if params[:new_from].present?

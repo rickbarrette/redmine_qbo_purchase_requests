@@ -1,0 +1,30 @@
+<%# Printing the checked labels on a label printer: purchase_labels.js draws each one and sends it to print %>
+<fieldset class="box purchase-label-bulk-print">
+  <p class="purchase-request-info"><%= l(:text_purchase_label_bulk_print_info) %></p>
+  <% if !RedmineQboPurchaseRequests.label_printing? %>
+    <p class="nodata"><%= l(:text_purchase_label_no_printing) %></p>
+  <% elsif @printers.empty? %>
+    <p class="nodata"><%= l(:text_purchase_label_no_printers) %></p>
+  <% else %>
+    <div class="purchase-label-bulk-print-controls"
+         data-sending="<%= l(:text_purchase_label_bulk_sending) %>" data-sent="<%= l(:text_purchase_label_bulk_sent) %>"
+         data-printed="<%= l(:text_purchase_label_bulk_printed) %>" data-failed="<%= l(:text_purchase_label_bulk_failed) %>"
+         data-offline="<%= l(:text_purchase_label_offline) %>" data-none="<%= l(:warning_purchase_labels_none_checked) %>">
+      <%# The canvas each label is drawn on before it's sent: 696 dots wide (the 62mm roll at 300 dpi) %>
+      <canvas class="purchase-label-bulk-canvas" width="696" height="<%= RedmineQboPurchaseRequests::Settings.label_picture_height %>" hidden></canvas>
+      <% if @printers.size > 1 %>
+        <label><%= l(:label_purchase_label_printer) %>
+          <%= select_tag 'printer_id', options_for_select(@printers.map { |p| [p.name, p.id] }), id: nil %>
+        </label>
+      <% else %>
+        <%= hidden_field_tag 'printer_id', @printers.first.id, id: nil %>
+      <% end %>
+      <label><%= l(:label_purchase_label_copies_each) %>
+        <%= number_field_tag 'copies', 1, min: 1, max: PurchaseLabelsController::MAX_COPIES, id: nil,
+                             class: 'purchase-label-copies' %>
+      </label>
+      <button type="button" class="purchase-label-bulk-print-button"><%= l(:button_purchase_label_bulk_print) %></button>
+      <span class="purchase-label-print-status" role="status"></span>
+    </div>
+  <% end %>
+</fieldset>

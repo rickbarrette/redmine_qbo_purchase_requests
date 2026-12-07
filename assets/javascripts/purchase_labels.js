@@ -2,6 +2,7 @@
 //
 // * The label page draws the label (name, part number and the QR code of its scan page) the way it's printed, sends
 //   the picture to a label printer (redmine_qbo_labels) and follows the print job.
+// * The label list prints the checked labels in one go: it draws each one the same way and sends them one by one.
 // * The scan page (what the QR code opens) requests the item as soon as it opens, then lets the person change how
 //   many or take it back.
 // * The label form fills in the part number and vendor from the QuickBooks product/service picked.
@@ -85,17 +86,24 @@
     ctx.putImageData(image, 0, 0);
   }
 
+  // A label's name, part number and scan page URL from an element's data-name, data-part-number and data-url
+  function labelOf(element) {
+    var $e = $(element);
+    return { name: $e.attr("data-name"), partNumber: $e.attr("data-part-number"), url: $e.attr("data-url") };
+  }
+
   // The label: the QR code at left; the name (up to 3 lines, as big as fits) and the part number at right
-  function drawLabel(canvas) {
-    var $c = $(canvas), width = canvas.width, height = canvas.height;
+  function drawLabel(canvas, label) {
+    label = label || labelOf(canvas);
+    var width = canvas.width, height = canvas.height;
     var ctx = canvas.getContext("2d");
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, width, height);
 
-    var left = (window.qrcode && $c.data("url") ? drawQr(ctx, String($c.data("url")), height) : 0) + GAP;
+    var left = (window.qrcode && label.url ? drawQr(ctx, String(label.url), height) : 0) + GAP;
     var textWidth = width - left - RIGHT;
-    var name = String($c.data("name") || "").trim();
-    var part = String($c.data("part-number") || "").trim();
+    var name = String(label.name || "").trim();
+    var part = String(label.partNumber || "").trim();
 
     ctx.fillStyle = "#000";
     ctx.textBaseline = "alphabetic";
@@ -118,14 +126,18 @@
     threshold(ctx, width, height);
   }
 
+  // Runs done once the label font has loaded (or right away, when it can't be told), so labels print in it
+  function whenFontLoaded(done) {
+    if (!(document.fonts && document.fonts.load)) { done(); return; }
+    document.fonts.load(fontAt(60), "A").then(done, done);
+  }
+
   function initLabelPage() {
     var canvas = $("canvas.purchase-label-preview")[0];
     if (!canvas) { return; }
     drawLabel(canvas);
     // Redraw once the label font has loaded (the first draw may use a fallback font)
-    if (document.fonts && document.fonts.load) {
-      document.fonts.load(fontAt(60), "A").then(function () { drawLabel(canvas); }, function () {});
-    }
+    whenFontLoaded(function () { drawLabel(canvas); });
   }
 
   var following = null;
@@ -162,6 +174,70 @@
     }).always(function () {
       $form.find("button").prop("disabled", false);
     });
+  });
+
+  // Printing the checked labels -----------------------------------------------------------------------------------
+
+  // Follows several print jobs at once, saying how many have printed, until they've all finished
+  function followAll($status, $box, urls, offline) {
+    var finished = {}, failed = 0, total = urls.length;
+    function poll() {
+      var pending = urls.filter(function (url) { return !finished[url]; });
+      if (!pending.length) { return; }
+      $.when.apply($, pending.map(function (url) {
+        return $.ajax({ url: url, dataType: "json", headers: { Accept: "application/json" } }).done(function (job) {
+          if (!job.finished) { return; }
+          finished[url] = true;
+          if (job.status === "failed" || job.status === "expired") { failed += 1; }
+        });
+      })).always(function () {
+        var done = Object.keys(finished).length;
+        var text = $box.data("printed").replace("%{done}", done - failed).replace("%{total}", total);
+        if (failed) { text += " " + $box.data("failed").replace("%{count}", failed); }
+        if (offline && done < total) { text += " " + $box.data("offline"); }
+        $status.text(text).toggleClass("error", failed > 0);
+        if (done < total) { following = setTimeout(poll, 1500); }
+      });
+    }
+    clearTimeout(following);
+    following = setTimeout(poll, 1500);
+  }
+
+  $(document).on("click", ".purchase-label-bulk-print-button", function () {
+    var $box = $(this).closest(".purchase-label-bulk-print-controls"), $button = $(this);
+    var $status = $box.find(".purchase-label-print-status"), canvas = $box.find("canvas")[0];
+    var checked = $("table.purchase-labels input[name='ids[]']:checked").toArray();
+    clearTimeout(following);
+    $status.removeClass("error");
+    if (!checked.length) { $status.addClass("error").text($box.data("none")); return; }
+
+    var printerId = $box.find("[name=printer_id]").val(), copies = $box.find("[name=copies]").val();
+    var urls = [], offline = false, errors = [];
+    $button.prop("disabled", true);
+
+    function sendNext(index) {
+      if (index >= checked.length) {
+        $button.prop("disabled", false);
+        var text = $box.data("sent").replace("%{count}", urls.length);
+        if (offline) { text += " " + $box.data("offline"); }
+        if (errors.length) { text += " " + errors.join(" "); }
+        $status.text(text).toggleClass("error", errors.length > 0);
+        if (urls.length && !errors.length) { followAll($status, $box, urls, offline); }
+        return;
+      }
+      var label = labelOf(checked[index]);
+      $status.text($box.data("sending").replace("%{done}", index + 1).replace("%{total}", checked.length));
+      drawLabel(canvas, label);
+      send("POST", $(checked[index]).attr("data-print-url"), {
+        image: canvas.toDataURL("image/png"), printer_id: printerId, copies: copies
+      }).done(function (data) {
+        urls.push(data.url);
+        if (!data.printer_online) { offline = true; }
+      }).fail(function (xhr) {
+        errors.push(label.name + ": " + errorText(xhr, "Error"));
+      }).always(function () { sendNext(index + 1); });
+    }
+    whenFontLoaded(function () { sendNext(0); });
   });
 
   // The label form ----------------------------------------------------------------------------------------------

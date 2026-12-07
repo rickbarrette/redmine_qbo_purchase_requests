@@ -1,4 +1,9 @@
 <%= render 'purchase_requests/assets' %>
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'qrcode', plugin: 'redmine_qbo_purchase_requests' %>
+  <%= javascript_include_tag 'purchase_labels', plugin: 'redmine_qbo_purchase_requests' %>
+  <%= stylesheet_link_tag 'qbo_labels', plugin: 'redmine_qbo_labels' if RedmineQboPurchaseRequests.label_printing? %>
+<% end %>
 
 <div class="contextual">
   <%= link_to sprite_icon('add', l(:label_purchase_label_new)), new_purchase_label_path, class: 'icon icon-add' %>
@@ -12,7 +17,7 @@
 <% if @labels.empty? %>
   <p class="nodata"><%= l(:text_purchase_label_none) %></p>
 <% else %>
-  <%# The checked labels go on a sign (a PDF, opened in a new tab) %>
+  <%# The checked labels go on a sign (a PDF, opened in a new tab), or each on a label printer %>
   <%= form_tag sign_purchase_labels_path, method: :get, target: '_blank', id: 'purchase-label-sign-form' do %>
     <div class="autoscroll">
       <table class="list purchase-labels">
@@ -30,7 +35,9 @@
         <tbody>
           <% @labels.each do |label| %>
             <tr class="purchase-label">
-              <td class="checkbox"><%= check_box_tag 'ids[]', label.id, @checked_from.present? && label.id >= @checked_from, id: nil %></td>
+              <td class="checkbox"><%= check_box_tag 'ids[]', label.id, @checked_from.present? && label.id >= @checked_from, id: nil,
+                                 data: { name: label.name, part_number: label.part_number, url: scan_url(label),
+                                         print_url: print_purchase_label_path(label) } %></td>
               <td class="name"><%= link_to label.name, purchase_label_path(label) %></td>
               <td class="part-number"><%= label.part_number %></td>
               <td><%= label.vendor&.name %></td>
@@ -54,7 +61,10 @@
         <%= select_tag 'paper', options_for_select([[l(:label_purchase_label_sign_letter), 'letter'],
               [l(:label_purchase_label_sign_a4), 'a4']], 'letter'), id: nil %>
       </label>
-      <%= submit_tag l(:button_purchase_label_sign), name: nil %>
+      <%# Not disabled once clicked: the PDF opens in a new tab, so this page stays and the button is needed again %>
+      <%= submit_tag l(:button_purchase_label_sign), name: nil, data: { disable_with: false } %>
     </fieldset>
+
+    <%= render 'bulk_print' %>
   <% end %>
 <% end %>

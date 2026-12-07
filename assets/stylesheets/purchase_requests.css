@@ -268,3 +268,15 @@ table.purchase-label-import tr.import-invalid td.name {
   margin-left: 8px;
   font-weight: 600;
 }
+
+/* Printing the checked labels on a label printer */
+fieldset.purchase-label-bulk-print .purchase-request-info {
+  margin: 0 0 8px;
+}
+
+.purchase-label-bulk-print-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}

@@ -24,7 +24,7 @@ Each scan asks for the label's quantity, e.g. one case. It's added to the open r
 1. **Purchase requests** » **Shelf labels** » **New shelf label**.
 2. Start typing the name and pick the QuickBooks product/service from the suggestions. That fills in the part number and the vendor. You can also type anything that isn't in QuickBooks.
 3. Set **Quantity per scan**: how many one scan asks for.
-4. Click **Create**. The label's page shows the label as it will print. Making several? **Create and add another** saves it and opens a blank form with the same vendor; print them afterwards from the list, or put them on a sign.
+4. Click **Create**. The label's page shows the label as it will print. Making several? **Create and add another** saves it and opens a blank form with the same vendor; print them all at once from the list (see below), or put them on a sign.
 5. Pick how many copies and click **Print label**. The page says when it's printed.
 
 ## Importing labels from a spreadsheet
@@ -35,9 +35,16 @@ For lots of labels at once, e.g. supplies that aren't in QuickBooks, import them
 2. Make a spreadsheet with a header row and one label a row: **Name** (required), **Part number**, **Vendor** and **Quantity** (how many one scan asks for; 1 when blank). The vendor has to be spelled the way it is in QuickBooks.
 3. Save it as CSV (in Excel: *Save As* » *CSV*; in Google Sheets: *File* » *Download* » *CSV*), then choose the file, or copy the rows and paste them in.
 4. Click **Preview**. Nothing is saved yet: the preview shows what each row will do. **New** rows are imported. **Skipped** rows are already labels. **Error** rows say what's wrong; fix them in the spreadsheet and import it again.
-5. Click **Import**. The new labels come back checked on the list, ready to print one by one or put on a sign.
+5. Click **Import**. The new labels come back checked on the list, ready to print or put on a sign.
 
 Importing the same file again only adds the rows that are new.
+
+## Printing several labels at once
+
+1. **Purchase requests** » **Shelf labels**.
+2. Check the labels to print (the box at the top of the list checks them all).
+3. At the bottom, pick the printer (when there's more than one) and how many copies of each.
+4. Click **Print checked labels**. It counts them as they're sent, then as they print.
 
 ## Making a sign
 
@@ -46,6 +53,6 @@ A sign puts several items on one sheet of paper, e.g. for a cabinet door or the 
 1. **Purchase requests** » **Shelf labels**.
 2. Check the labels to put on the sign. Every item on a sign needs a shelf label first.
 3. Below the list, give it a title (e.g. *Paint booth*) and pick the paper.
-4. Click **Make a sign (PDF)**. The PDF opens in a new tab: print it on the office printer.
+4. Click **Make a sign (PDF)**. The PDF opens in a new tab: print it on the office printer. The button works again right away, e.g. for another sign.
 
 Changing a label's name or part number means printing it again, but the QR code stays the same, so old copies still work. Deleting a label stops its printed copies from working.

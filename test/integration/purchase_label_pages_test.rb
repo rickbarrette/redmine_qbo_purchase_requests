@@ -163,6 +163,8 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][target="_blank"]'
     assert_select 'tr.purchase-label input[name="ids[]"]', 3
     assert_select 'select[name=paper] option', 2
+    # The PDF opens in a new tab, so the button has to keep working (no data-disable-with)
+    assert_select 'fieldset.purchase-label-sign input[type=submit]:not([data-disable-with])'
 
     get '/purchase_labels/sign', params: { ids: [] }
     assert_redirected_to '/purchase_labels'
@@ -174,6 +176,36 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
       assert_equal 'application/pdf', response.media_type
       assert response.body.start_with?('%PDF')
       assert_match 'paint-booth.pdf', response.headers['Content-Disposition']
+    end
+  end
+
+  def test_printing_the_checked_labels_from_the_list
+    label = create_label
+    with_settings host_name: 'redmine.example.com', protocol: 'https' do
+      login(:manage_purchase_labels)
+      get '/purchase_labels'
+    end
+    assert_response :success
+    assert_select 'tr.purchase-label input[name="ids[]"][data-name=?][data-part-number=?][data-url=?][data-print-url=?]',
+                  'Brake cleaner', 'BC-14', "https://redmine.example.com/pr/#{label.id}", "/purchase_labels/#{label.id}/print"
+    skip 'redmine_qbo_labels is not installed' unless RedmineQboPurchaseRequests.label_printing?
+
+    LabelPrinter.delete_all
+    get '/purchase_labels'
+    assert_select 'fieldset.purchase-label-bulk-print p.nodata'
+    assert_select '.purchase-label-bulk-print-button', 0
+
+    ['Parts room', 'Office'].each do |name|
+      printer = LabelPrinter.new(name: name, kind: 'label')
+      printer.generate_token
+      printer.save!
+    end
+    get '/purchase_labels'
+    assert_select '.purchase-label-bulk-print-controls' do
+      assert_select 'canvas.purchase-label-bulk-canvas[width="696"][height="230"]'
+      assert_select 'select[name=printer_id] option', 2
+      assert_select 'input[name=copies]'
+      assert_select 'button.purchase-label-bulk-print-button'
     end
   end
 
