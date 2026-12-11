@@ -110,6 +110,9 @@ class PurchaseRequestPagesTest < Redmine::IntegrationTest
     assert_select '.purchase-request-group:first-of-type h3', text: /Main Street Auto Parts/
     assert_select '.purchase-request-group h3', text: /No vendor/
     assert_select 'input[name=?][value=?]', 'ids[]', a.id.to_s
+    # Nothing starts checked: the user picks what they're ordering
+    assert_select 'input[name=?][checked]', 'ids[]', 0
+    assert_select 'input.purchase-request-toggle-all[checked]', 0
 
     post '/purchase_requests/order', params: { ids: [a.id, b.id], vendor_id: '9802' }
     assert_redirected_to '/purchase_requests'

@@ -24,7 +24,7 @@ You can cancel your own request until it's ordered, as long as nobody else has a
 
 ## Ordering
 
-* **To order** groups the open requests by vendor. For each vendor, check what you're ordering (everything starts checked), pick where you ordered from and click **Mark ordered**.
+* **To order** groups the open requests by vendor. For each vendor, check what you're ordering (nothing starts checked; the box in the header checks them all), pick where you ordered from and click **Mark ordered**.
 * **On order** groups what's been ordered by where it was ordered from. Click **Mark received** when it arrives.
 * **History** has everything received, denied or cancelled.
 

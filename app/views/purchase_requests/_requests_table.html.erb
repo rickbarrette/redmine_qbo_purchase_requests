@@ -1,10 +1,10 @@
-<%# mode: open, ordered or closed. checkable: a checkbox per request for the group's button (all checked). %>
+<%# mode: open, ordered or closed. checkable: a checkbox per request for the group's button (none checked: the user picks). %>
 <div class="autoscroll">
 <table class="list purchase-requests">
   <thead>
     <tr>
       <% if checkable %>
-        <th class="checkbox"><%= check_box_tag nil, '1', true, class: 'purchase-request-toggle-all', title: l(:button_check_all) %></th>
+        <th class="checkbox"><%= check_box_tag nil, '1', false, class: 'purchase-request-toggle-all', title: l(:button_check_all) %></th>
       <% end %>
       <th class="description"><%= l(:label_purchase_request_description) %></th>
       <th class="qty"><%= l(:label_purchase_request_qty) %></th>
@@ -26,7 +26,7 @@
     <% requests.each do |request| %>
       <tr class="<%= cycle('odd', 'even') %> purchase-request status-<%= request.status %>">
         <% if checkable %>
-          <td class="checkbox"><%= check_box_tag 'ids[]', request.id, true, id: nil %></td>
+          <td class="checkbox"><%= check_box_tag 'ids[]', request.id, false, id: nil %></td>
         <% end %>
         <td class="description"><%= link_to request.description, purchase_request_path(request) %></td>
         <td class="qty"><%= format_quantity(request.quantity) %></td>
