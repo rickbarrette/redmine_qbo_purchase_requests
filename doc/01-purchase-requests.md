@@ -2,7 +2,8 @@
 
 One shop-wide list of things to buy: the parts and supplies the shop keeps on hand. Techs ask for what's running low, and whoever does the ordering works through the list by vendor.
 
-Parts bought for a particular job don't go here. Add them to the work order as [line items](doc:lineitems/parts-on-work-orders).
+> [!NOTE]
+> Parts bought for a particular job don't go here. Add them to the work order as [line items](doc:lineitems/parts-on-work-orders).
 
 ## Asking for something
 
