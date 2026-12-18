@@ -14,9 +14,9 @@ $(document).on("input", ".purchase-request-row .line-item-description", function
   $(this).closest(".purchase-request-row").find(".request-id-field").val("");
 });
 
-// The list's check all box
+// The list's check all box: only the rows shown (the shelf label search hides the others)
 $(document).on("change", ".purchase-request-toggle-all", function () {
-  $(this).closest("table").find("input[name='ids[]']").prop("checked", this.checked);
+  $(this).closest("table").find("tbody tr:not([hidden]) input[name='ids[]']").prop("checked", this.checked).trigger("change");
 });
 
 // Pressing Submit doesn't take the focus from the last row: leaving it adds a row (redmine_qbo_lineitems), which

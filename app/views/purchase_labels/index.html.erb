@@ -18,7 +18,17 @@
   <p class="nodata"><%= l(:text_purchase_label_none) %></p>
 <% else %>
   <%# The checked labels go on a sign (a PDF, opened in a new tab), or each on a label printer %>
-  <%= form_tag sign_purchase_labels_path, method: :get, target: '_blank', id: 'purchase-label-sign-form' do %>
+  <%# POST: the ids of a big sign don't fit in a URL %>
+  <%= form_tag sign_purchase_labels_path, method: :post, target: '_blank', id: 'purchase-label-sign-form' do %>
+    <%# Live search (purchase_labels.js): it only hides rows, so what's checked stays checked across searches and
+        hidden checked labels still go on the sign and get printed. The count says how many are checked in all. %>
+    <div class="purchase-label-filter" data-checked="<%= l(:text_purchase_label_checked_count) %>">
+      <%= search_field_tag 'label_search', '', id: 'purchase-label-search', name: nil, autocomplete: 'off',
+                           placeholder: l(:label_purchase_label_search), 'aria-label': l(:label_purchase_label_search) %>
+      <label><%= check_box_tag nil, '1', false, id: 'purchase-label-only-checked' %> <%= l(:label_purchase_label_only_checked) %></label>
+      <span class="purchase-label-checked-count" role="status"></span>
+      <a href="#" class="purchase-label-uncheck-all" hidden><%= l(:button_uncheck_all) %></a>
+    </div>
     <div class="autoscroll">
       <table class="list purchase-labels">
         <thead>
@@ -40,7 +50,7 @@
                                          print_url: print_purchase_label_path(label) } %></td>
               <td class="name"><%= link_to label.name, purchase_label_path(label) %></td>
               <td class="part-number"><%= label.part_number %></td>
-              <td><%= label.vendor&.name %></td>
+              <td class="vendor"><%= label.vendor&.name %></td>
               <td class="qty"><%= format_quantity(label.quantity) %></td>
               <td><%= format_time(label.last_scanned_at) if label.last_scanned_at %></td>
               <td class="buttons">
@@ -48,6 +58,7 @@
               </td>
             </tr>
           <% end %>
+          <tr class="purchase-label-no-match" hidden><td colspan="7" class="nodata"><%= l(:label_no_data) %></td></tr>
         </tbody>
       </table>
     </div>

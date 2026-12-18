@@ -3,6 +3,8 @@
 // * The label page draws the label (name, part number and the QR code of its scan page) the way it's printed, sends
 //   the picture to a label printer (redmine_qbo_labels) and follows the print job.
 // * The label list prints the checked labels in one go: it draws each one the same way and sends them one by one.
+// * The label list's search hides the labels that don't match as you type. Only hiding, so labels checked in one
+//   search stay checked in the next and still go on the sign or get printed; the count says how many are checked.
 // * The scan page (what the QR code opens) requests the item as soon as it opens, then lets the person change how
 //   many or take it back.
 // * The label form fills in the part number and vendor from the QuickBooks product/service picked.
@@ -240,6 +242,60 @@
     whenFontLoaded(function () { sendNext(0); });
   });
 
+  // Searching the label list ----------------------------------------------------------------------------------------
+
+  function initLabelSearch() {
+    var $filter = $(".purchase-label-filter");
+    if (!$filter.length) { return; }
+    var $table = $("table.purchase-labels"), $rows = $table.find("tr.purchase-label");
+    var $search = $("#purchase-label-search"), $onlyChecked = $("#purchase-label-only-checked");
+    var $count = $filter.find(".purchase-label-checked-count"), $uncheck = $filter.find(".purchase-label-uncheck-all");
+
+    // Each row's name, part number and vendor, lower case, worked out once
+    $rows.each(function () {
+      var $row = $(this);
+      $row.data("search", [$row.find(".name").text(), $row.find(".part-number").text(), $row.find(".vendor").text()]
+        .join(" ").toLowerCase());
+    });
+
+    function box($row) { return $row.find("input[name='ids[]']"); }
+
+    // Every word typed has to be somewhere in the row (name, part number or vendor), in any order
+    function apply() {
+      var words = $search.val().toLowerCase().split(/\s+/).filter(Boolean), only = $onlyChecked.prop("checked");
+      var shown = 0;
+      $rows.each(function () {
+        var $row = $(this), text = $row.data("search");
+        var match = words.every(function (word) { return text.indexOf(word) >= 0; }) && (!only || box($row).prop("checked"));
+        $row.prop("hidden", !match);
+        if (match) { shown += 1; }
+      });
+      $table.find("tr.purchase-label-no-match").prop("hidden", shown > 0);
+      updateChecked();
+    }
+
+    // How many are checked in all (hidden ones too), and the check all box for the rows shown
+    function updateChecked() {
+      var checked = $rows.find("input[name='ids[]']:checked").length;
+      $count.text(checked ? $filter.data("checked").replace("%{count}", checked) : "");
+      $uncheck.prop("hidden", !checked);
+      var $shown = $rows.filter(":not([hidden])").find("input[name='ids[]']");
+      $table.find(".purchase-request-toggle-all").prop("checked", $shown.length > 0 && !$shown.is(":not(:checked)"));
+    }
+
+    $search.on("input", apply);
+    // Enter in the search box would send the sign form
+    $search.on("keydown", function (event) { if (event.key === "Enter") { event.preventDefault(); } });
+    $onlyChecked.on("change", apply);
+    $table.on("change", "input[name='ids[]']", updateChecked);
+    $uncheck.on("click", function (event) {
+      event.preventDefault();
+      $rows.find("input[name='ids[]']").prop("checked", false);
+      apply();
+    });
+    apply(); // the browser may bring back a search (and checks) after Back
+  }
+
   // The label form ----------------------------------------------------------------------------------------------
 
   // A QuickBooks product/service picked from the name's suggestions (redmine_qbo_lineitems): its part number is the
@@ -325,5 +381,6 @@
   $(function () {
     initLabelPage();
     initScanPage();
+    initLabelSearch();
   });
 })();

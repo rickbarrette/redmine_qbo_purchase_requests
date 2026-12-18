@@ -160,8 +160,14 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
 
     login(:manage_purchase_labels)
     get '/purchase_labels'
-    assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][target="_blank"]'
+    # POST: a big sign's ids don't fit in a URL (Puma takes at most 10 KB of query string)
+    assert_select 'form#purchase-label-sign-form[action="/purchase_labels/sign"][method=post][target="_blank"]'
     assert_select 'tr.purchase-label input[name="ids[]"]', 3
+    # The live search (it only hides rows, so it isn't sent with the form)
+    assert_select '.purchase-label-filter input#purchase-label-search[type=search]:not([name])'
+    assert_select '.purchase-label-filter input#purchase-label-only-checked:not([name])'
+    assert_select 'tr.purchase-label td.vendor', 3
+    assert_select 'tr.purchase-label-no-match[hidden]'
     assert_select 'select[name=paper] option', 2
     # The PDF opens in a new tab, so the button has to keep working (no data-disable-with)
     assert_select 'fieldset.purchase-label-sign input[type=submit]:not([data-disable-with])'
@@ -171,7 +177,7 @@ class PurchaseLabelPagesTest < Redmine::IntegrationTest
     assert_equal 'No labels were checked.', flash[:warning]
 
     %w[letter a4].each do |paper|
-      get '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', paper: paper }
+      post '/purchase_labels/sign', params: { ids: labels.map(&:id), title: 'Paint booth', paper: paper }
       assert_response :success
       assert_equal 'application/pdf', response.media_type
       assert response.body.start_with?('%PDF')

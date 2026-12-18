@@ -42,10 +42,18 @@ For lots of labels at once, e.g. supplies that aren't in QuickBooks, import them
 
 Importing the same file again only adds the rows that are new.
 
+## Finding labels on the list
+
+Type in the search box above the list: it narrows the list as you type, by name, part number or vendor. Several words narrow it further (*nitrile large* finds *Nitrile gloves, large*).
+
+The search only hides labels. What you check stays checked when you search for something else, so you can gather a sign's items with several searches: search *gloves*, check them, search *towels*, check those too. The count next to the search box shows how many are checked in all. **Only checked** shows just those, to look them over before printing. **Uncheck all** starts over.
+
+The box at the top of the list checks or unchecks only the labels shown.
+
 ## Printing several labels at once
 
 1. **Purchase requests** › **Shelf labels**.
-2. Check the labels to print (the box at the top of the list checks them all).
+2. Check the labels to print, searching for them as needed (see above). The box at the top of the list checks all the labels shown.
 3. At the bottom, pick the printer (when there's more than one) and how many copies of each.
 4. Click **Print checked labels**. It counts them as they're sent, then as they print.
 
@@ -54,7 +62,7 @@ Importing the same file again only adds the rows that are new.
 A sign puts several items on one sheet of paper, e.g. for a cabinet door or the wall above a bench. Each item gets a box that looks like its shelf label, and scanning one works just like scanning the label. A page holds 24.
 
 1. **Purchase requests** › **Shelf labels**.
-2. Check the labels to put on the sign. Every item on a sign needs a shelf label first.
+2. Check the labels to put on the sign, searching for them as needed (see above). Every item on a sign needs a shelf label first.
 3. Below the list, give it a title (e.g. *Paint booth*) and pick the paper.
 4. Click **Make a sign (PDF)**. The PDF opens in a new tab: print it on the office printer. The button works again right away, e.g. for another sign.
 

@@ -59,6 +59,8 @@ en:
   label_purchase_label_sign_paper: "Paper"
   label_purchase_label_sign_letter: "Letter"
   label_purchase_label_sign_a4: "A4"
+  label_purchase_label_search: "Search name, part number or vendor"
+  label_purchase_label_only_checked: "Only checked"
 
   button_purchase_request_submit: "Submit requests"
   button_purchase_request_order: "Mark ordered"
@@ -88,6 +90,7 @@ en:
   text_purchase_label_info: "Stick a shelf label where something is kept. Scanning its QR code with a phone camera requests it: no typing. Nothing is counted: it's not inventory."
   text_purchase_label_none: "No shelf labels yet."
   text_purchase_label_sign_info: "Scan a code with your phone's camera to request it."
+  text_purchase_label_checked_count: "%{count} checked"
   text_purchase_label_sign_form_info: "Check the labels to put on one sign, e.g. for a cabinet or a wall: each one's QR code, name and part number."
   warning_purchase_labels_none_checked: "No labels were checked."
   text_purchase_label_bulk_print_info: "Or print the checked labels on a label printer, one shelf label each."

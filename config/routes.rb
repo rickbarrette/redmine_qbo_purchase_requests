@@ -29,7 +29,8 @@ RedmineApp::Application.routes.draw do
   resources :purchase_labels do
     collection do
       get :autocomplete
-      get :sign
+      # POST from the list (the checked ids don't fit in a URL past ~650 labels); GET still works
+      match :sign, via: [:get, :post]
       get :new_import
       post :preview_import
       post :import

@@ -212,6 +212,28 @@ input.purchase-label-scan-quantity {
   margin-top: 24px;
 }
 
+/* The label list's search: it only hides rows, so checks stay */
+.purchase-label-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.purchase-label-filter input[type=search] {
+  flex: 0 1 24em;
+  min-width: 12em;
+}
+
+.purchase-label-checked-count {
+  font-weight: bold;
+}
+
+table.purchase-labels tr[hidden] {
+  display: none;
+}
+
 fieldset.purchase-label-sign {
   display: flex;
   flex-wrap: wrap;
